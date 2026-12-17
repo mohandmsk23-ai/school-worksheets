@@ -1,0 +1,22 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إتقان</title><style>:root{color-scheme:light dark}body{font-family:"Segoe UI",Tahoma,sans-serif;max-width:700px;margin:auto;padding:16px}input,select,button{font:inherit;padding:10px;margin:5px 0;max-width:100%}.w{display:block;width:100%;box-sizing:border-box}li{margin:14px 0}label{display:inline-block;margin:6px 0 6px 16px}#msg{color:#c0392b}</style><a href="/class.html">فصولي</a><h1>التصحيح</h1><ul id="subs"></ul><section id="one"></section><h2>طلابي</h2><ul id="students"></ul><p id="msg" role="status"></p>
+<script>
+const API="https://br-royal-frog-bhxwghur-grade.compute.c-10.eu-central-1.aws.neon.tech/",$=id=>document.getElementById(id);
+const el=(tag,text,...kids)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;e.append(...kids);return e};
+const btn=(text,fn)=>{const b=el("button",text);b.onclick=()=>run(fn);return b};
+async function call(path,body){const r=await fetch(API+path,{method:body?"POST":"GET",headers:{Authorization:"Bearer "+sessionStorage.getItem("t"),...(body&&{"Content-Type":"application/json"})},body:body&&JSON.stringify(body)});
+  if(!r.ok)throw new Error(r.status===401?"ادخل من لوحة التحكم بحساب المعلم":"تعذّر تنفيذ الطلب ["+r.status+"]");return r.json()}
+const run=fn=>{$("msg").textContent="";return fn().catch(e=>$("msg").textContent=e.message)};
+const say=v=>v==="true"?"✓":v==="false"?"✗":v||"(بلا إجابة)";
+function show(s,answers){
+  $("one").replaceChildren(el("h2",s.student+" — "+s.title),el("ol",null,...answers.map(a=>{
+    const i=el("input");i.type="number";i.min=0;i.max=a.points;i.step="0.5";i.value=a.score??"";i.style.width="6em";
+    return el("li",a.text,el("div","إجابة الطالب: "+say(a.response)),el("div","الإجابة النموذجية: "+say(a.correct)),el("span","الدرجة من "+Number(a.points)+": "),i,
+      btn("حفظ",async()=>{if(i.value==="")return;const d=await call("",{action:"score",s:s.id,q:a.id,score:i.value});show(s,d.answers);await load()}));
+  })),btn("طباعة / PDF",async()=>window.print()));
+}
+async function load(){const d=await call("");
+  $("subs").replaceChildren(...d.subs.map(s=>el("li",s.student+" — "+s.class+" — "+s.title+" — الدرجة: "+Number(s.score)+" / "+Number(s.total)+(Number(s.pending)?" (بانتظار تصحيح "+s.pending+")":"")+" ",btn("عرض",async()=>{show(s,(await call("?s="+s.id)).answers);$("one").scrollIntoView()}))));
+  $("students").replaceChildren(...d.students.map(t=>{const out=el("b","");return el("li",t.name+" — "+t.class+" ",btn("رمز جديد",async()=>{out.textContent=" "+(await call("",{action:"code",student:t.id})).code}),out)}));
+}
+run(load);
+</script>
