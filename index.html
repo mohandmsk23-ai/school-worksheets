@@ -41,7 +41,7 @@ main.wide h1{text-align:start}
   <section id="home" hidden>
     <p id="hello"></p>
     <div id="admin">
-      <div data-r="system_admin">
+      <div data-r="system_admin"><p><a href="/editor.html">محرر الأوراق / Editor</a></p>
         <h2 data-t="schools"></h2><ul id="schools"></ul>
         <form data-a="school"><label data-t="sname"></label><input name="name" required dir="auto"><label data-t="start"></label><input name="start" type="date"><label data-t="end"></label><input name="end" type="date"><button data-t="addbtn"></button></form>
         <form data-a="manager"><h2 data-t="mgr"></h2><label data-t="school"></label><select name="school" required></select><label data-t="pname"></label><input name="name" required dir="auto"><label data-t="email"></label><input name="email" type="email" required><button data-t="add"></button></form>
@@ -92,7 +92,7 @@ if(token)show("reset");
 $("lang").onclick=()=>{lang=lang==="ar"?"en":"ar";paint()};
 $("login").onsubmit=e=>{e.preventDefault();run(async()=>{
   const d=await api("/sign-in/email",{email:$("email").value,password:$("pass").value});
-  user=d.user;session=d.token;
+  user=d.user;session=d.token;sessionStorage.setItem("t",session);
   $("pass").value="";show("home");paint();
   await load();
 })};
@@ -104,7 +104,7 @@ $("reset").onsubmit=e=>{e.preventDefault();run(async()=>{
   await api("/reset-password",{newPassword:$("newpass").value,token});
   history.replaceState(null,"","/");show("login");say("saved");
 })};
-$("out").onclick=()=>run(async()=>{await api("/sign-out",{});user=null;session="";document.querySelectorAll("#admin ul,#admin select").forEach(e=>e.replaceChildren());document.querySelectorAll("[data-r]").forEach(e=>e.hidden=true);show("login")});
+$("out").onclick=()=>run(async()=>{await api("/sign-out",{});user=null;session="";sessionStorage.removeItem("t");document.querySelectorAll("#admin ul,#admin select").forEach(e=>e.replaceChildren());document.querySelectorAll("[data-r]").forEach(e=>e.hidden=true);show("login")});
 document.querySelectorAll("[data-a]").forEach(f=>{f.onsubmit=e=>{e.preventDefault();run(async()=>{
   await load({action:f.dataset.a,...Object.fromEntries(new FormData(f))});f.reset();say("done");
 })}});

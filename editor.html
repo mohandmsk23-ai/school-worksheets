@@ -1,0 +1,49 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إتقان - المحرر</title>
+<style>:root{color-scheme:light dark}body{font-family:"Segoe UI",Tahoma,sans-serif;max-width:800px;margin:auto;padding:16px}input,select,textarea,button{font:inherit;width:100%;box-sizing:border-box;padding:9px;margin:5px 0}textarea{min-height:50vh;line-height:1.8}pre{white-space:pre-wrap}#msg{color:#c0392b}</style>
+<a href="/">لوحة التحكم</a><h1>محرر الأوراق</h1>
+<select id="pick"></select>
+<div id="meta"><input id="title" placeholder="عنوان الورقة"><select id="stage"><option value="kindergarten">الروضة</option><option value="primary">الابتدائية</option><option value="intermediate">المتوسطة</option><option value="secondary">الثانوية</option></select><input id="grade" placeholder="الصف"><input id="subject" placeholder="المادة"></div>
+<pre>سطر لكل سؤال، والأجزاء مفصولة بالرمز |
+صح | نص العبارة | ✓ أو ✗
+اختيار | نص السؤال | خيار | *الخيار الصحيح | خيار
+فراغ | الجملة وفيها .... | الإجابة
+بنك | كلمة إضافية | كلمة أخرى</pre>
+<textarea id="text"></textarea><button id="save">حفظ</button><p id="msg" role="status"></p>
+<script>
+const API="https://br-royal-frog-bhxwghur-editor.compute.c-10.eu-central-1.aws.neon.tech/",$=id=>document.getElementById(id);
+function parse(text){
+  const rows=text.split("\n").map(l=>l.split("|").map(x=>x.trim())).filter(r=>r[0]);
+  const bank=[...new Set(rows.flatMap(r=>r[0]==="فراغ"?[r[2]]:r[0]==="بنك"?r.slice(1):[]))].sort();
+  return rows.filter(r=>r[0]!=="بنك").map((r,i)=>{
+    const [k,q,...o]=r,fail=()=>{throw new Error("راجع السؤال رقم "+(i+1))};
+    if(!q||!o[0])fail();
+    if(k==="صح"){if(!["✓","✗"].includes(o[0]))fail();return{type:"true_false",content:{text:q},key:{correct:String(o[0]==="✓")}}}
+    if(k==="فراغ")return{type:"fill_blank",content:{text:q,word_bank:bank},key:{correct:o[0]}};
+    const right=o.filter(x=>x[0]==="*");
+    if(k!=="اختيار"||right.length!==1||o.length<2)fail();
+    return{type:"multiple_choice",content:{text:q,options:o.map(x=>x.replace(/^\*/,""))},key:{correct:right[0].slice(1)}};
+  });
+}
+function format(items){
+  const lines=items.map(({type,content:c,key})=>type==="true_false"?["صح",c.text,key.correct==="true"?"✓":"✗"]:type==="fill_blank"?["فراغ",c.text,key.correct]:["اختيار",c.text,...c.options.map(o=>(o===key.correct?"*":"")+o)]);
+  const used=items.map(x=>x.key.correct),extra=[...new Set(items.flatMap(x=>x.content.word_bank||[]))].filter(w=>!used.includes(w));
+  if(extra.length)lines.push(["بنك",...extra]);
+  return lines.map(l=>l.join(" | ")).join("\n");
+}
+async function call(id,body){
+  const r=await fetch(API+(id?"?id="+id:""),{method:body?"POST":"GET",headers:{Authorization:"Bearer "+sessionStorage.getItem("t"),...(body&&{"Content-Type":"application/json"})},body:body&&JSON.stringify(body)});
+  if(r.status===401)throw new Error("ادخل من لوحة التحكم أولاً");
+  if(!r.ok)throw new Error("تعذّر الحفظ أو التحميل ["+r.status+"]");
+  const d=await r.json();
+  $("pick").replaceChildren(new Option("ورقة جديدة",""),...d.list.map(x=>new Option(x.title,x.id)));
+  $("pick").value=d.id||"";$("meta").hidden=!!d.id;$("text").value=format(d.items);
+}
+const run=fn=>{$("msg").textContent="";return fn().catch(e=>$("msg").textContent=e.message)};
+$("pick").onchange=()=>run(()=>call($("pick").value));
+$("save").onclick=()=>run(async()=>{
+  const id=$("pick").value,m={title:$("title").value,stage:$("stage").value,grade:$("grade").value,subject:$("subject").value};
+  if(!id&&!(m.title&&m.grade&&m.subject))throw new Error("اكتب العنوان والصف والمادة");
+  await call("",{id,...m,items:parse($("text").value)});$("msg").textContent="تم الحفظ.";
+});
+run(()=>call(""));
+</script>
