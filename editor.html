@@ -1,5 +1,6 @@
 <!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إتقان - المحرر</title>
-<style>:root{color-scheme:light dark}body{font-family:"Segoe UI",Tahoma,sans-serif;max-width:800px;margin:auto;padding:16px}input,select,textarea,button{font:inherit;width:100%;box-sizing:border-box;padding:9px;margin:5px 0}textarea{min-height:50vh;line-height:1.8}pre{white-space:pre-wrap}#msg{color:#c0392b}.paper{background:#fff;color:#000;padding:20px;margin-top:16px}.head{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:3px double #000;padding-bottom:8px}.head img{max-height:90px;max-width:120px}.paper label{display:inline-block;margin:6px 0 6px 18px}.paper input,.paper select{width:auto;margin:0}.paper li{margin:10px 0}
+<style>:root{color-scheme:light dark}body{font-family:"Segoe UI",Tahoma,sans-serif;max-width:800px;margin:auto;padding:16px}input,select,textarea,button{font:inherit;width:100%;box-sizing:border-box;padding:9px;margin:5px 0}textarea{min-height:50vh;line-height:1.8}pre{white-space:pre-wrap}#msg{color:#c0392b}.paper{background:#fff;color:#000;padding:20px;margin-top:16px}.head{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:3px double #000;padding-bottom:8px}.head img{max-height:90px;max-width:120px}.paper input.line{width:min(320px,100%);border:0;border-bottom:1px dotted #000;background:#fff;color:#000;border-radius:0}
+.paper label{display:inline-block;margin:6px 0 6px 18px}.paper input,.paper select{width:auto;margin:0}.paper li{margin:10px 0}
 @media print{body>:not(#paper){display:none}}</style>
 <a href="/">لوحة التحكم</a><h1>محرر الأوراق</h1>
 <select id="pick"></select>
@@ -59,19 +60,20 @@ $("view").onclick=()=>run(async()=>{
   const img=el("img");img.alt="";img.src=logo;img.hidden=!logo;
   const head=el("div","",el("div","",el("b",$("school").value),el("div","الزمن: "+$("time").value)),img,el("div","",el("b",title),el("div","الدرجة: ...... / "+items.length)));
   head.className="head";
-  const parts=[head,el("p","اسم الطالب: ........................................  الفصل: ............")];
-  const sections=[["true_false","صح أم خطأ"],["multiple_choice","اختر الإجابة الصحيحة"],["fill_blank","املأ الفراغ (يمكن استعمال الكلمة أكثر من مرة)"]];
+  const parts=[head,el("p","",...["اسم الطالب: ","الفصل: "].map(t=>{const i=el("input");i.type="text";i.className="line";return el("label",t,i)}))];
+  const sections=[["true_false","صح أم خطأ"],["multiple_choice","اختر الإجابة الصحيحة"],["fill_blank","املأ الفراغ بالكلمة المناسبة"]];
   let n=0,num=0;
   for(const [type,name] of sections){
     const group=items.filter(x=>x.type===type);if(!group.length)continue;
     const list=el("ol");
     for(const {content:c} of group){
       num++;const li=el("li",c.text);
-      if(type==="fill_blank"){const sel=el("select","",new Option("اختر",""),...c.word_bank.map(w=>new Option(w)));li.append(" ",sel)}
+      if(type==="fill_blank"){const ans=el("input");ans.type="text";ans.className="line";ans.setAttribute("aria-label","إجابتك");li.append(el("div","الإجابة: ",ans))}
       else{const box=el("div");for(const o of c.options||["✓","✗"]){const i=el("input");i.type="radio";i.name="q"+num;box.append(el("label","",i," "+o))}li.append(box)}
       list.append(li);
     }
-    parts.push(el("h3","السؤال "+["الأول","الثاني","الثالث"][n++]+": "+name+" ("+group.length+" درجات)"),list);
+    const bank=type==="fill_blank"?[el("p","("+group[0].content.word_bank.join(" – ")+")")]:[];
+    parts.push(el("h3","السؤال "+["الأول","الثاني","الثالث"][n++]+": "+name+" ("+group.length+" درجات)"),...bank,list);
   }
   $("paper").replaceChildren(...parts);$("paper").hidden=false;$("paper").scrollIntoView();
 });
