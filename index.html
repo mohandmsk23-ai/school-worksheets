@@ -12,7 +12,8 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;back
 main{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-inline-start:6px solid var(--mark);border-radius:8px;padding:28px}
 h1{font-size:1.4rem;margin:0 0 20px}
 label{display:block;margin:12px 0 4px}
-input,button{width:100%;font:inherit;padding:11px;border-radius:6px}
+input,select,button{width:100%;font:inherit;padding:11px;border-radius:6px}
+select{border:1px solid var(--line);background:var(--card);color:inherit}
 input{border:1px solid var(--line);background:transparent;color:inherit;direction:ltr}
 button{margin-top:16px;border:0;background:var(--accent);color:var(--card);cursor:pointer}
 button.link{background:none;color:var(--accent);margin-top:8px}
@@ -39,15 +40,15 @@ main.wide h1{text-align:start}
   </form>
   <section id="home" hidden>
     <p id="hello"></p>
-    <div id="admin" hidden>
-      <h2 data-t="schools"></h2>
-      <ul id="list"></ul>
-      <form id="add">
-        <label for="sname" data-t="sname"></label><input id="sname" required dir="auto">
-        <label for="start" data-t="start"></label><input id="start" type="date">
-        <label for="end" data-t="end"></label><input id="end" type="date">
-        <button data-t="addbtn"></button>
-      </form>
+    <div id="admin">
+      <div data-r="system_admin">
+        <h2 data-t="schools"></h2><ul id="schools"></ul>
+        <form data-a="school"><label data-t="sname"></label><input name="name" required dir="auto"><label data-t="start"></label><input name="start" type="date"><label data-t="end"></label><input name="end" type="date"><button data-t="addbtn"></button></form>
+        <form data-a="manager"><h2 data-t="mgr"></h2><label data-t="school"></label><select name="school" required></select><label data-t="pname"></label><input name="name" required dir="auto"><label data-t="email"></label><input name="email" type="email" required><button data-t="add"></button></form>
+      </div>
+      <form data-r="school_admin" data-a="teacher"><h2 data-t="teachers"></h2><ul id="teachers"></ul><label data-t="pname"></label><input name="name" required dir="auto"><label data-t="email"></label><input name="email" type="email" required><button data-t="add"></button></form>
+      <div data-r="school_admin teacher"><h2 data-t="classes"></h2><ul id="classes"></ul></div>
+      <form data-r="school_admin" data-a="class"><label data-t="cname"></label><input name="name" required dir="auto"><label data-t="grade"></label><input name="grade" required dir="auto"><label data-t="teacher"></label><select name="teacher"></select><button data-t="add"></button></form>
     </div>
     <button id="out" data-t="out"></button>
   </section>
@@ -56,16 +57,18 @@ main.wide h1{text-align:start}
 <script>
 const AUTH="https://ep-silent-flower-bh9a770v.neonauth.c-10.eu-central-1.aws.neon.tech/neondb/auth";
 const T={
-ar:{schools:"المدارس",sname:"اسم المدرسة",start:"بداية العقد",end:"نهاية العقد",addbtn:"إضافة مدرسة",title:"إتقان",dash:"لوحة التحكم",email:"البريد الإلكتروني",pass:"كلمة المرور",enter:"دخول",forgot:"نسيت كلمة المرور / تعيينها أول مرة",newpass:"كلمة المرور الجديدة (8 أحرف على الأقل)",save:"حفظ كلمة المرور",out:"خروج",hello:"أهلاً",sent:"إن كان البريد مسجلاً فستصلك رسالة. افحص البريد غير المرغوب أيضاً.",saved:"حُفظت كلمة المرور. ادخل بها الآن.",need:"اكتب بريدك أولاً.",bad:"تعذّر تنفيذ الطلب. تحقق من البيانات وحاول مرة أخرى.",lang:"English"},
-en:{schools:"Schools",sname:"School name",start:"Contract start",end:"Contract end",addbtn:"Add school",title:"Itqan",dash:"Dashboard",email:"Email",pass:"Password",enter:"Sign in",forgot:"Forgot or set your password",newpass:"New password (8 characters or more)",save:"Save password",out:"Sign out",hello:"Welcome",sent:"If the email is registered, a message is on its way. Check spam too.",saved:"Password saved. Sign in with it now.",need:"Enter your email first.",bad:"The request failed. Check your details and try again.",lang:"العربية"}};
+ar:{mgr:"إضافة مدير مدرسة",school:"المدرسة",pname:"الاسم",add:"إضافة",teachers:"المعلمون",classes:"الفصول",cname:"اسم الفصل",grade:"الصف",teacher:"المعلم",done:"تمت الإضافة.",schools:"المدارس",sname:"اسم المدرسة",start:"بداية العقد",end:"نهاية العقد",addbtn:"إضافة مدرسة",title:"إتقان",dash:"لوحة التحكم",email:"البريد الإلكتروني",pass:"كلمة المرور",enter:"دخول",forgot:"نسيت كلمة المرور / تعيينها أول مرة",newpass:"كلمة المرور الجديدة (8 أحرف على الأقل)",save:"حفظ كلمة المرور",out:"خروج",hello:"أهلاً",sent:"إن كان البريد مسجلاً فستصلك رسالة. افحص البريد غير المرغوب أيضاً.",saved:"حُفظت كلمة المرور. ادخل بها الآن.",need:"اكتب بريدك أولاً.",bad:"تعذّر تنفيذ الطلب. تحقق من البيانات وحاول مرة أخرى.",lang:"English"},
+en:{mgr:"Add school manager",school:"School",pname:"Name",add:"Add",teachers:"Teachers",classes:"Classes",cname:"Class name",grade:"Grade",teacher:"Teacher",done:"Added.",schools:"Schools",sname:"School name",start:"Contract start",end:"Contract end",addbtn:"Add school",title:"Itqan",dash:"Dashboard",email:"Email",pass:"Password",enter:"Sign in",forgot:"Forgot or set your password",newpass:"New password (8 characters or more)",save:"Save password",out:"Sign out",hello:"Welcome",sent:"If the email is registered, a message is on its way. Check spam too.",saved:"Password saved. Sign in with it now.",need:"Enter your email first.",bad:"The request failed. Check your details and try again.",lang:"العربية"}};
 const $=id=>document.getElementById(id);
 let lang="ar",user=null,key="",session="";
 const ADMIN="https://br-royal-frog-bhxwghur-admin.compute.c-10.eu-central-1.aws.neon.tech/";
-async function schools(body){
+async function load(body){
   const r=await fetch(ADMIN,{method:body?"POST":"GET",headers:{Authorization:"Bearer "+session,...(body&&{"Content-Type":"application/json"})},body:body&&JSON.stringify(body)});
   if(!r.ok)throw new Error(r.status);
-  $("list").replaceChildren(...(await r.json()).map(x=>{const li=document.createElement("li");li.textContent=x.name_ar+(x.contract_end?" ("+String(x.contract_end).slice(0,10)+")":"");return li}));
-  $("admin").hidden=false;
+  const d=await r.json(),el=(tag,text,value)=>{const e=document.createElement(tag);e.textContent=text;if(value)e.value=value;return e};
+  document.querySelectorAll("[data-r]").forEach(e=>e.hidden=!e.dataset.r.split(" ").includes(d.role));
+  for(const k of ["schools","teachers","classes"])$(k).replaceChildren(...d[k].map(x=>el("li",x.name+(x.grade?" - "+x.grade:""))));
+  for(const [n,k] of [["school","schools"],["teacher","teachers"]])document.querySelector(`select[name=${n}]`).replaceChildren(...d[k].map(x=>el("option",x.name,x.id)));
 }
 function paint(){
   document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
@@ -91,7 +94,7 @@ $("login").onsubmit=e=>{e.preventDefault();run(async()=>{
   const d=await api("/sign-in/email",{email:$("email").value,password:$("pass").value});
   user=d.user;session=d.token;
   $("pass").value="";show("home");paint();
-  await schools();
+  await load();
 })};
 $("forgot").onclick=()=>{
   if(!$("email").value)return say("need");
@@ -101,10 +104,11 @@ $("reset").onsubmit=e=>{e.preventDefault();run(async()=>{
   await api("/reset-password",{newPassword:$("newpass").value,token});
   history.replaceState(null,"","/");show("login");say("saved");
 })};
-$("out").onclick=()=>run(async()=>{await api("/sign-out",{});user=null;session="";$("admin").hidden=true;$("list").replaceChildren();show("login")});
-$("add").onsubmit=e=>{e.preventDefault();run(async()=>{
-  await schools({name:$("sname").value,start:$("start").value,end:$("end").value});e.target.reset();
-})};
+$("out").onclick=()=>run(async()=>{await api("/sign-out",{});user=null;session="";document.querySelectorAll("#admin ul,#admin select").forEach(e=>e.replaceChildren());document.querySelectorAll("[data-r]").forEach(e=>e.hidden=true);show("login")});
+document.querySelectorAll("[data-a]").forEach(f=>{f.onsubmit=e=>{e.preventDefault();run(async()=>{
+  await load({action:f.dataset.a,...Object.fromEntries(new FormData(f))});f.reset();say("done");
+})}});
+document.querySelectorAll("[data-r]").forEach(e=>e.hidden=true);
 paint();
 </script>
 </body>
