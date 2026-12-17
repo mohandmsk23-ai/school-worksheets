@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أوراق العمل المدرسية</title>
+<style>
+:root{--bg:#eaf2f4;--card:#fff;--ink:#14343b;--accent:#0f6e75;--line:#c5d8dc;--mark:#c0392b}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f2328;--card:#173238;--ink:#e6f1f2;--accent:#4db6bd;--line:#2f5159;--mark:#ff8a7a}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,sans-serif}
+main{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-inline-start:6px solid var(--mark);border-radius:8px;padding:28px}
+h1{font-size:1.4rem;margin:0 0 20px}
+label{display:block;margin:12px 0 4px}
+input,button{width:100%;font:inherit;padding:11px;border-radius:6px}
+input{border:1px solid var(--line);background:transparent;color:inherit;direction:ltr}
+button{margin-top:16px;border:0;background:var(--accent);color:var(--card);cursor:pointer}
+button.link{background:none;color:var(--accent);margin-top:8px}
+[hidden]{display:none}
+#msg{min-height:1.5em;color:var(--mark)}
+</style>
+</head>
+<body>
+<main>
+  <button class="link" id="lang">English</button>
+  <h1 data-t="title"></h1>
+  <form id="login">
+    <label for="email" data-t="email"></label><input id="email" type="email" required autocomplete="username">
+    <label for="pass" data-t="pass"></label><input id="pass" type="password" required autocomplete="current-password">
+    <button data-t="enter"></button>
+    <button type="button" class="link" id="forgot" data-t="forgot"></button>
+  </form>
+  <form id="reset" hidden>
+    <label for="newpass" data-t="newpass"></label><input id="newpass" type="password" minlength="8" required autocomplete="new-password">
+    <button data-t="save"></button>
+  </form>
+  <section id="home" hidden>
+    <p id="hello"></p>
+    <button id="out" data-t="out"></button>
+  </section>
+  <p id="msg" role="status"></p>
+</main>
+<script>
+const AUTH="https://ep-silent-flower-bh9a770v.neonauth.c-10.eu-central-1.aws.neon.tech/neondb/auth";
+const T={
+ar:{title:"أوراق العمل المدرسية",email:"البريد الإلكتروني",pass:"كلمة المرور",enter:"دخول",forgot:"نسيت كلمة المرور / تعيينها أول مرة",newpass:"كلمة المرور الجديدة (8 أحرف على الأقل)",save:"حفظ كلمة المرور",out:"خروج",hello:"أهلاً",sent:"إن كان البريد مسجلاً فستصلك رسالة. افحص البريد غير المرغوب أيضاً.",saved:"حُفظت كلمة المرور. ادخل بها الآن.",need:"اكتب بريدك أولاً.",bad:"تعذّر تنفيذ الطلب. تحقق من البيانات وحاول مرة أخرى.",lang:"English"},
+en:{title:"School worksheets",email:"Email",pass:"Password",enter:"Sign in",forgot:"Forgot or set your password",newpass:"New password (8 characters or more)",save:"Save password",out:"Sign out",hello:"Welcome",sent:"If the email is registered, a message is on its way. Check spam too.",saved:"Password saved. Sign in with it now.",need:"Enter your email first.",bad:"The request failed. Check your details and try again.",lang:"العربية"}};
+const $=id=>document.getElementById(id);
+let lang="ar",user=null,key="";
+function paint(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=T[lang][e.dataset.t]);
+  $("lang").textContent=T[lang].lang;
+  $("msg").textContent=key?T[lang][key]:"";
+  if(user)$("hello").textContent=T[lang].hello+" "+user.name;
+}
+const say=k=>{key=k;paint()};
+async function api(path,body){
+  const r=await fetch(AUTH+path,{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error(r.status);
+  return r.json();
+}
+function show(id){["login","reset","home"].forEach(v=>$(v).hidden=v!==id)}
+async function run(fn){say("");try{await fn()}catch(e){say("bad")}}
+const token=new URLSearchParams(location.search).get("token");
+if(token)show("reset");
+$("lang").onclick=()=>{lang=lang==="ar"?"en":"ar";paint()};
+$("login").onsubmit=e=>{e.preventDefault();run(async()=>{
+  user=(await api("/sign-in/email",{email:$("email").value,password:$("pass").value})).user;
+  $("pass").value="";show("home");paint();
+})};
+$("forgot").onclick=()=>{
+  if(!$("email").value)return say("need");
+  run(async()=>{await api("/request-password-reset",{email:$("email").value,redirectTo:location.origin+"/"});say("sent")});
+};
+$("reset").onsubmit=e=>{e.preventDefault();run(async()=>{
+  await api("/reset-password",{newPassword:$("newpass").value,token});
+  history.replaceState(null,"","/");show("login");say("saved");
+})};
+$("out").onclick=()=>run(async()=>{await api("/sign-out",{});user=null;show("login")});
+paint();
+</script>
+</body>
+</html>
