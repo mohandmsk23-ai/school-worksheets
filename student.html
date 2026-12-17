@@ -1,0 +1,24 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إتقان</title><style>:root{color-scheme:light dark}body{font-family:"Segoe UI",Tahoma,sans-serif;max-width:700px;margin:auto;padding:16px}input,select,button{font:inherit;padding:10px;margin:5px 0;max-width:100%}.w{display:block;width:100%;box-sizing:border-box}li{margin:14px 0}label{display:inline-block;margin:6px 0 6px 16px}#msg{color:#c0392b}</style><h1 id="title">إتقان</h1><form id="enter"><input id="code" class="w" placeholder="رمز الطالب" required autocomplete="off" dir="ltr"><button>دخول</button></form>
+<form id="exam" hidden></form><p id="msg" role="status"></p>
+<script>const API="https://br-royal-frog-bhxwghur-class.compute.c-10.eu-central-1.aws.neon.tech/",$=id=>document.getElementById(id);
+const el=(tag,text,...kids)=>{const e=document.createElement(tag);if(text)e.textContent=text;e.append(...kids);return e};
+async function call(body,auth){const r=await fetch(API,{method:body?"POST":"GET",headers:{...(auth&&{Authorization:"Bearer "+sessionStorage.getItem("t")}),...(body&&{"Content-Type":"application/json"})},body:body&&JSON.stringify(body)});
+  if(!r.ok)throw new Error(r.status===401?(auth?"ادخل من لوحة التحكم أولاً":"الرمز أو الرابط غير صحيح"):"تعذّر تنفيذ الطلب ["+r.status+"]");return r.json()}
+const run=fn=>{$("msg").textContent="";return fn().catch(e=>$("msg").textContent=e.message)};
+const token=new URLSearchParams(location.search).get("a");let code="";
+function done(){$("enter").hidden=$("exam").hidden=true;$("title").textContent="تم تسليم إجابتك. شكراً لك."}
+$("enter").onsubmit=e=>{e.preventDefault();run(async()=>{code=$("code").value;const d=await call({token,code});if(d.done)return done();
+  $("title").textContent=d.title;const parts=[el("p","الطالب: "+d.student)];let n=0;
+  for(const [type,name] of [["true_false","صح أم خطأ"],["multiple_choice","اختر الإجابة الصحيحة"],["fill_blank","املأ الفراغ"]]){
+    const group=d.items.filter(x=>x.type===type);if(!group.length)continue;const list=el("ol");
+    for(const x of group){const li=el("li",x.content.text);
+      if(type==="fill_blank"){const i=el("input");i.name=x.id;i.className="w";li.append(i)}
+      else{const box=el("div");for(const o of x.content.options||["✓","✗"]){const i=el("input");i.type="radio";i.name=x.id;i.value=type==="true_false"?String(o==="✓"):o;box.append(el("label","",i," "+o))}li.append(box)}
+      list.append(li)}
+    const bank=type==="fill_blank"?[el("p","("+group[0].content.word_bank.join(" – ")+")")]:[];
+    parts.push(el("h2",["القسم الأول","القسم الثاني","القسم الثالث"][n++]+": "+name),...bank,list)}
+  parts.push(el("button","تسليم"));$("exam").replaceChildren(...parts);$("enter").hidden=true;$("exam").hidden=false})};
+let sure=false;
+$("exam").onsubmit=e=>{e.preventDefault();const b=e.target.querySelector("button");if(!sure){sure=true;b.textContent="اضغط مرة أخرى لتأكيد التسليم";return}
+  run(async()=>{await call({token,code,answers:Object.fromEntries(new FormData(e.target))});done()})};
+</script>
