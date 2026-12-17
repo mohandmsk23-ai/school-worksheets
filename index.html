@@ -86,7 +86,7 @@ async function api(path,body){
 function show(id){["login","reset","home"].forEach(v=>$(v).hidden=v!==id);
   const inside=id==="home";document.querySelector("main").classList.toggle("wide",inside);
   document.querySelector("h1").dataset.t=inside?"dash":"title";paint()}
-async function run(fn){say("");try{await fn()}catch(e){say("bad")}}
+async function run(fn){say("");try{await fn()}catch(e){say("bad");$("msg").textContent+=" ["+e.message+"]"}}
 const token=new URLSearchParams(location.search).get("token");
 if(token)show("reset");
 $("lang").onclick=()=>{lang=lang==="ar"?"en":"ar";paint()};
