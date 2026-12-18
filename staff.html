@@ -1,0 +1,83 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إتقان - المحرر</title>
+<style>:root{color-scheme:light dark}body{font-family:"Segoe UI",Tahoma,sans-serif;max-width:800px;margin:auto;padding:16px}input,select,textarea,button{font:inherit;width:100%;box-sizing:border-box;padding:9px;margin:5px 0}textarea{min-height:50vh;line-height:1.8}pre{white-space:pre-wrap}#msg{color:#c0392b}.paper{background:#fff;color:#000;padding:20px;margin-top:16px}.head{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:3px double #000;padding-bottom:8px}.head img{max-height:90px;max-width:120px}.paper input.line{width:min(320px,100%);border:0;border-bottom:1px dotted #000;background:#fff;color:#000;border-radius:0}
+.paper label{display:inline-block;margin:6px 0 6px 18px}.paper input,.paper select{width:auto;margin:0}.paper li{margin:10px 0}
+@media print{body>:not(#paper){display:none}}</style>
+<a href="/">لوحة التحكم</a><h1>أوراق مدرستي</h1>
+<select id="pick"></select>
+<div id="meta"><input id="title" placeholder="عنوان الورقة"><select id="stage"><option value="kindergarten">الروضة</option><option value="primary">الابتدائية</option><option value="intermediate">المتوسطة</option><option value="secondary">الثانوية</option></select><select id="kind"><option value="worksheet">ورقة عمل</option><option value="quiz">اختبار قصير</option><option value="exam">اختبار</option></select><select id="cls"></select><input id="subject" placeholder="المادة"></div>
+<pre>سطر لكل سؤال، والأجزاء مفصولة بالرمز |
+صح | نص العبارة | ✓ أو ✗
+اختيار | نص السؤال | خيار | *الخيار الصحيح | خيار
+فراغ | الجملة وفيها .... | الإجابة
+بنك | كلمة إضافية | كلمة أخرى</pre>
+<textarea id="text"></textarea><button id="save">حفظ</button><p id="msg" role="status"></p>
+<label>اسم المدرسة <input id="school" value="مدرسة تجريبية"></label>
+<label>الزمن <input id="time" value="45 دقيقة"></label>
+<label>شعار أو صورة المدرسة <input id="logo" type="file" accept="image/png,image/jpeg"></label>
+<button id="view">معاينة</button><button id="print">طباعة</button>
+<div id="paper" class="paper" hidden></div>
+<script>
+const API="https://br-royal-frog-bhxwghur-staff.compute.c-10.eu-central-1.aws.neon.tech/",$=id=>document.getElementById(id);
+function parse(text){
+  const rows=text.split("\n").map(l=>l.split("|").map(x=>x.trim())).filter(r=>r[0]);
+  const bank=[...new Set(rows.flatMap(r=>r[0]==="فراغ"?[r[2]]:r[0]==="بنك"?r.slice(1):[]))].sort();
+  return rows.filter(r=>r[0]!=="بنك").map((r,i)=>{
+    const [k,q,...o]=r,fail=()=>{throw new Error("راجع السؤال رقم "+(i+1))};
+    if(!q||!o[0])fail();
+    if(k==="صح"){if(!["✓","✗"].includes(o[0]))fail();return{type:"true_false",content:{text:q},key:{correct:String(o[0]==="✓")}}}
+    if(k==="فراغ")return{type:"fill_blank",content:{text:q,word_bank:bank},key:{correct:o[0]}};
+    const right=o.filter(x=>x[0]==="*");
+    if(k!=="اختيار"||right.length!==1||o.length<2)fail();
+    return{type:"multiple_choice",content:{text:q,options:o.map(x=>x.replace(/^\*/,""))},key:{correct:right[0].slice(1)}};
+  });
+}
+function format(items){
+  const lines=items.map(({type,content:c,key})=>type==="true_false"?["صح",c.text,key.correct==="true"?"✓":"✗"]:type==="fill_blank"?["فراغ",c.text,key.correct]:["اختيار",c.text,...c.options.map(o=>(o===key.correct?"*":"")+o)]);
+  const used=items.map(x=>x.key.correct),extra=[...new Set(items.flatMap(x=>x.content.word_bank||[]))].filter(w=>!used.includes(w));
+  if(extra.length)lines.push(["بنك",...extra]);
+  return lines.map(l=>l.join(" | ")).join("\n");
+}
+async function call(id,body){
+  const r=await fetch(API+(id?"?id="+id:""),{method:body?"POST":"GET",headers:{Authorization:"Bearer "+sessionStorage.getItem("t"),...(body&&{"Content-Type":"application/json"})},body:body&&JSON.stringify(body)});
+  if(r.status===401)throw new Error("ادخل من لوحة التحكم أولاً");
+  if(!r.ok)throw new Error("تعذّر الحفظ (لا يمكنك تعديل ورقة زميلك) ["+r.status+"]");
+  const d=await r.json();
+  $("cls").replaceChildren(...d.classes.map(x=>new Option(x.name,x.id)));
+  $("pick").replaceChildren(new Option("ورقة جديدة",""),...d.list.map(x=>new Option(x.title,x.id)));
+  $("pick").value=d.id||"";$("meta").hidden=!!d.id;$("text").value=format(d.items);
+}
+const run=fn=>{$("msg").textContent="";return fn().catch(e=>$("msg").textContent=e.message)};
+$("pick").onchange=()=>run(()=>call($("pick").value));
+$("save").onclick=()=>run(async()=>{
+  const id=$("pick").value,m={title:$("title").value,stage:$("stage").value,subject:$("subject").value,kind:$("kind").value,class:$("cls").value};
+  if(!id&&!(m.title&&m.class&&m.subject))throw new Error("اكتب العنوان والمادة واختر الفصل");
+  await call("",{id,...m,items:parse($("text").value)});$("msg").textContent="تم الحفظ.";
+});
+let logo="";
+$("logo").onchange=()=>{const f=$("logo").files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{logo=rd.result;if(!$("paper").hidden)$("view").click()};rd.readAsDataURL(f)};
+const el=(tag,text,...kids)=>{const e=document.createElement(tag);if(text)e.textContent=text;e.append(...kids);return e};
+$("view").onclick=()=>run(async()=>{
+  const items=parse($("text").value),title=$("pick").value?$("pick").selectedOptions[0].text:$("title").value;
+  const img=el("img");img.alt="";img.src=logo;img.hidden=!logo;
+  const head=el("div","",el("div","",el("b",$("school").value),el("div","الزمن: "+$("time").value)),img,el("div","",el("b",title),el("div","الدرجة: ...... / "+items.length)));
+  head.className="head";
+  const parts=[head,el("p","",...["اسم الطالب: ","الفصل: "].map(t=>{const i=el("input");i.type="text";i.className="line";return el("label",t,i)}))];
+  const sections=[["true_false","صح أم خطأ"],["multiple_choice","اختر الإجابة الصحيحة"],["fill_blank","املأ الفراغ بالكلمة المناسبة"]];
+  let n=0,num=0;
+  for(const [type,name] of sections){
+    const group=items.filter(x=>x.type===type);if(!group.length)continue;
+    const list=el("ol");
+    for(const {content:c} of group){
+      num++;const li=el("li",c.text);
+      if(type==="fill_blank"){const ans=el("input");ans.type="text";ans.className="line";ans.setAttribute("aria-label","إجابتك");li.append(el("div","الإجابة: ",ans))}
+      else{const box=el("div");for(const o of c.options||["✓","✗"]){const i=el("input");i.type="radio";i.name="q"+num;box.append(el("label","",i," "+o))}li.append(box)}
+      list.append(li);
+    }
+    const bank=type==="fill_blank"?[el("p","("+group[0].content.word_bank.join(" – ")+")")]:[];
+    parts.push(el("h3","السؤال "+["الأول","الثاني","الثالث"][n++]+": "+name+" ("+group.length+" درجات)"),...bank,list);
+  }
+  $("paper").replaceChildren(...parts);$("paper").hidden=false;$("paper").scrollIntoView();
+});
+$("print").onclick=()=>window.print();
+run(()=>call(""));
+</script>

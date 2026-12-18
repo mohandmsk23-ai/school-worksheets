@@ -46,7 +46,9 @@ main.wide h1{text-align:start}
         <form data-a="school"><label data-t="sname"></label><input name="name" required dir="auto"><label data-t="start"></label><input name="start" type="date"><label data-t="end"></label><input name="end" type="date"><button data-t="addbtn"></button></form>
         <form data-a="manager"><h2 data-t="mgr"></h2><label data-t="school"></label><select name="school" required></select><label data-t="pname"></label><input name="name" required dir="auto"><label data-t="email"></label><input name="email" type="email" required><button data-t="add"></button></form>
       </div>
+      <form data-r="school_admin" id="staffform"><h2 data-t="staffh"></h2><ul id="staffs"></ul><label data-t="pname"></label><input name="name" required dir="auto"><label data-t="email"></label><input name="email" type="email" required><button data-t="add"></button></form>
       <form data-r="school_admin" data-a="teacher"><h2 data-t="teachers"></h2><ul id="teachers"></ul><label data-t="pname"></label><input name="name" required dir="auto"><label data-t="email"></label><input name="email" type="email" required><button data-t="add"></button></form>
+      <p data-r="staff"><a href="/staff.html">أوراقي واختباراتي</a></p>
       <p data-r="teacher"><a href="/class.html">طلابي والاختبارات</a></p>
       <div data-r="school_admin teacher"><h2 data-t="classes"></h2><ul id="classes"></ul></div>
       <form data-r="school_admin" data-a="class"><label data-t="cname"></label><input name="name" required dir="auto"><label data-t="grade"></label><input name="grade" required dir="auto"><label data-t="teacher"></label><select name="teacher"></select><button data-t="add"></button></form>
@@ -58,15 +60,20 @@ main.wide h1{text-align:start}
 <script>
 const AUTH="https://ep-silent-flower-bh9a770v.neonauth.c-10.eu-central-1.aws.neon.tech/neondb/auth";
 const T={
-ar:{mgr:"إضافة مدير مدرسة",school:"المدرسة",pname:"الاسم",add:"إضافة",teachers:"المعلمون",classes:"الفصول",cname:"اسم الفصل",grade:"الصف",teacher:"المعلم",done:"تمت الإضافة.",schools:"المدارس",sname:"اسم المدرسة",start:"بداية العقد",end:"نهاية العقد",addbtn:"إضافة مدرسة",title:"إتقان",dash:"لوحة التحكم",email:"البريد الإلكتروني",pass:"كلمة المرور",enter:"دخول",forgot:"نسيت كلمة المرور / تعيينها أول مرة",newpass:"كلمة المرور الجديدة (8 أحرف على الأقل)",save:"حفظ كلمة المرور",out:"خروج",hello:"أهلاً",sent:"إن كان البريد مسجلاً فستصلك رسالة. افحص البريد غير المرغوب أيضاً.",saved:"حُفظت كلمة المرور. ادخل بها الآن.",need:"اكتب بريدك أولاً.",bad:"تعذّر تنفيذ الطلب. تحقق من البيانات وحاول مرة أخرى.",lang:"English"},
-en:{mgr:"Add school manager",school:"School",pname:"Name",add:"Add",teachers:"Teachers",classes:"Classes",cname:"Class name",grade:"Grade",teacher:"Teacher",done:"Added.",schools:"Schools",sname:"School name",start:"Contract start",end:"Contract end",addbtn:"Add school",title:"Itqan",dash:"Dashboard",email:"Email",pass:"Password",enter:"Sign in",forgot:"Forgot or set your password",newpass:"New password (8 characters or more)",save:"Save password",out:"Sign out",hello:"Welcome",sent:"If the email is registered, a message is on its way. Check spam too.",saved:"Password saved. Sign in with it now.",need:"Enter your email first.",bad:"The request failed. Check your details and try again.",lang:"العربية"}};
+ar:{staffh:"موظفو الاختبارات",mgr:"إضافة مدير مدرسة",school:"المدرسة",pname:"الاسم",add:"إضافة",teachers:"المعلمون",classes:"الفصول",cname:"اسم الفصل",grade:"الصف",teacher:"المعلم",done:"تمت الإضافة.",schools:"المدارس",sname:"اسم المدرسة",start:"بداية العقد",end:"نهاية العقد",addbtn:"إضافة مدرسة",title:"إتقان",dash:"لوحة التحكم",email:"البريد الإلكتروني",pass:"كلمة المرور",enter:"دخول",forgot:"نسيت كلمة المرور / تعيينها أول مرة",newpass:"كلمة المرور الجديدة (8 أحرف على الأقل)",save:"حفظ كلمة المرور",out:"خروج",hello:"أهلاً",sent:"إن كان البريد مسجلاً فستصلك رسالة. افحص البريد غير المرغوب أيضاً.",saved:"حُفظت كلمة المرور. ادخل بها الآن.",need:"اكتب بريدك أولاً.",bad:"تعذّر تنفيذ الطلب. تحقق من البيانات وحاول مرة أخرى.",lang:"English"},
+en:{staffh:"Exam staff",mgr:"Add school manager",school:"School",pname:"Name",add:"Add",teachers:"Teachers",classes:"Classes",cname:"Class name",grade:"Grade",teacher:"Teacher",done:"Added.",schools:"Schools",sname:"School name",start:"Contract start",end:"Contract end",addbtn:"Add school",title:"Itqan",dash:"Dashboard",email:"Email",pass:"Password",enter:"Sign in",forgot:"Forgot or set your password",newpass:"New password (8 characters or more)",save:"Save password",out:"Sign out",hello:"Welcome",sent:"If the email is registered, a message is on its way. Check spam too.",saved:"Password saved. Sign in with it now.",need:"Enter your email first.",bad:"The request failed. Check your details and try again.",lang:"العربية"}};
 const $=id=>document.getElementById(id);
 let lang="ar",user=null,key="",session="";
 const ADMIN="https://br-royal-frog-bhxwghur-admin.compute.c-10.eu-central-1.aws.neon.tech/";
+async function staffs(body){
+  const u=ADMIN.replace("-admin.","-school."),r=await fetch(u,{method:body?"POST":"GET",headers:{Authorization:"Bearer "+session,...(body&&{"Content-Type":"application/json"})},body:body&&JSON.stringify(body)});
+  if(!r.ok)throw new Error(r.status);
+  $("staffs").replaceChildren(...(await r.json()).map(x=>{const li=document.createElement("li");li.textContent=x.name;return li}));
+}
 async function load(body){
   const r=await fetch(ADMIN,{method:body?"POST":"GET",headers:{Authorization:"Bearer "+session,...(body&&{"Content-Type":"application/json"})},body:body&&JSON.stringify(body)});
   if(!r.ok)throw new Error(r.status);
-  const d=await r.json(),el=(tag,text,value)=>{const e=document.createElement(tag);e.textContent=text;if(value)e.value=value;return e};
+  const d=await r.json();if(d.role==="school_admin")staffs();const el=(tag,text,value)=>{const e=document.createElement(tag);e.textContent=text;if(value)e.value=value;return e};
   document.querySelectorAll("[data-r]").forEach(e=>e.hidden=!e.dataset.r.split(" ").includes(d.role));
   for(const k of ["schools","teachers","classes"])$(k).replaceChildren(...d[k].map(x=>el("li",x.name+(x.grade?" - "+x.grade:""))));
   for(const [n,k] of [["school","schools"],["teacher","teachers"]])document.querySelector(`select[name=${n}]`).replaceChildren(...d[k].map(x=>el("option",x.name,x.id)));
@@ -110,6 +117,7 @@ document.querySelectorAll("[data-a]").forEach(f=>{f.onsubmit=e=>{e.preventDefaul
   await load({action:f.dataset.a,...Object.fromEntries(new FormData(f))});f.reset();say("done");
 })}});
 document.querySelectorAll("[data-r]").forEach(e=>e.hidden=true);
+$("staffform").onsubmit=e=>{e.preventDefault();run(async()=>{await staffs(Object.fromEntries(new FormData(e.target)));e.target.reset();say("done")})};
 paint();
 </script>
 </body>
