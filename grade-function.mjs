@@ -13,6 +13,7 @@ const b=req.method==='POST'?await req.json():{}
 if(b.action==='link'){const find=()=>q(`select a.link_token as link from assignments a join classes c on c.id=a.class_id where c.teacher_id=$1 and c.id=$2 and a.worksheet_id=$3 order by a.created_at limit 1`,[me.id,b.class,b.worksheet])
 let [x]=await find()
 if(!x){await q('insert into assignments(school_id,class_id,worksheet_id) select school_id,id,$3 from classes where teacher_id=$1 and id=$2',[me.id,b.class,b.worksheet]);[x]=await find()}
+await q('update assignments set grading=$2 where link_token=$1',[x.link,b.mode==='manual'?'manual':'auto'])
 return res(x)}
 if(b.action==='code'){const code=crypto.randomUUID().slice(0,6).toUpperCase()
 const [x]=await q(`update students t set access_code_hash=encode(sha256(convert_to($3,'utf8')),'hex') from classes c where c.id=t.class_id and c.teacher_id=$1 and t.id=$2 returning t.id`,[me.id,b.student,code])

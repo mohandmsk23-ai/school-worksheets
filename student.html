@@ -6,8 +6,8 @@ async function call(body,auth){const r=await fetch(API,{method:body?"POST":"GET"
   if(!r.ok)throw new Error(r.status===401?(auth?"ادخل من لوحة التحكم أولاً":"الرمز أو الرابط غير صحيح"):"تعذّر تنفيذ الطلب ["+r.status+"]");return r.json()}
 const run=fn=>{$("msg").textContent="";return fn().catch(e=>$("msg").textContent=e.message)};
 const token=new URLSearchParams(location.search).get("a");let code="";
-function done(){$("enter").hidden=$("exam").hidden=true;$("title").textContent="تم تسليم إجابتك. شكراً لك."}
-$("enter").onsubmit=e=>{e.preventDefault();run(async()=>{code=$("code").value;const d=await call({token,code});if(d.done)return done();
+function done(d){$("enter").hidden=$("exam").hidden=true;$("title").textContent="تم تسليم إجابتك. شكراً لك."+(d&&d.total?" درجتك: "+d.score+" من "+d.total:"")}
+$("enter").onsubmit=e=>{e.preventDefault();run(async()=>{code=$("code").value;const d=await call({token,code});if(d.done)return done(d);
   $("title").textContent=d.title;const parts=[el("p","الطالب: "+d.student)];let n=0;
   for(const [type,name] of [["true_false","صح أم خطأ"],["multiple_choice","اختر الإجابة الصحيحة"],["fill_blank","املأ الفراغ"]]){
     const group=d.items.filter(x=>x.type===type);if(!group.length)continue;const list=el("ol");
@@ -20,5 +20,5 @@ $("enter").onsubmit=e=>{e.preventDefault();run(async()=>{code=$("code").value;co
   parts.push(el("button","تسليم"));$("exam").replaceChildren(...parts);$("enter").hidden=true;$("exam").hidden=false})};
 let sure=false;
 $("exam").onsubmit=e=>{e.preventDefault();const b=e.target.querySelector("button");if(!sure){sure=true;b.textContent="اضغط مرة أخرى لتأكيد التسليم";return}
-  run(async()=>{await call({token,code,answers:Object.fromEntries(new FormData(e.target))});done()})};
+  run(async()=>{await call({token,code,answers:Object.fromEntries(new FormData(e.target))});done(r)})};
 </script>

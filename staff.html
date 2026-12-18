@@ -1,81 +1,98 @@
-<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إتقان - المحرر</title>
-<style>:root{color-scheme:light dark}body{font-family:"Segoe UI",Tahoma,sans-serif;max-width:800px;margin:auto;padding:16px}input,select,textarea,button{font:inherit;width:100%;box-sizing:border-box;padding:9px;margin:5px 0}textarea{min-height:50vh;line-height:1.8}pre{white-space:pre-wrap}#msg{color:#c0392b}.paper{background:#fff;color:#000;padding:20px;margin-top:16px}.head{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:3px double #000;padding-bottom:8px}.head img{max-height:90px;max-width:120px}.paper input.line{width:min(320px,100%);border:0;border-bottom:1px dotted #000;background:#fff;color:#000;border-radius:0}
-.paper label{display:inline-block;margin:6px 0 6px 18px}.paper input,.paper select{width:auto;margin:0}.paper li{margin:10px 0}
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إتقان - أوراق مدرستي</title>
+<style>:root{color-scheme:light dark;--line:#8886}body{font-family:"Segoe UI",Tahoma,sans-serif;max-width:760px;margin:auto;padding:16px}
+input,select,textarea,button{font:inherit;padding:9px;margin:4px 0;box-sizing:border-box}.w{width:100%}
+.card{border:1px solid var(--line);border-inline-start:6px solid #0f6e75;border-radius:8px;padding:14px;margin:14px 0}
+.opt{display:flex;gap:8px;align-items:center}.opt input[type=text]{flex:1}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+#msg{color:#c0392b}.paper{background:#fff;color:#000;padding:20px;margin-top:16px}.head{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:3px double #000;padding-bottom:8px}.head img{max-height:90px;max-width:120px}.paper input[type=text]{border:0;border-bottom:1px dotted #000;background:#fff;color:#000;border-radius:0;width:min(320px,100%)}
 @media print{body>:not(#paper){display:none}}</style>
 <a href="/">لوحة التحكم</a><h1>أوراق مدرستي</h1>
-<select id="pick"></select>
-<div id="meta"><input id="title" placeholder="عنوان الورقة"><select id="stage"><option value="kindergarten">الروضة</option><option value="primary">الابتدائية</option><option value="intermediate">المتوسطة</option><option value="secondary">الثانوية</option></select><select id="kind"><option value="worksheet">ورقة عمل</option><option value="quiz">اختبار قصير</option><option value="exam">اختبار</option></select><select id="cls"></select><input id="subject" placeholder="المادة"></div>
-<pre>سطر لكل سؤال، والأجزاء مفصولة بالرمز |
-صح | نص العبارة | ✓ أو ✗
-اختيار | نص السؤال | خيار | *الخيار الصحيح | خيار
-فراغ | الجملة وفيها .... | الإجابة
-بنك | كلمة إضافية | كلمة أخرى</pre>
-<textarea id="text"></textarea><button id="save">حفظ</button><p id="msg" role="status"></p>
-<label>اسم المدرسة <input id="school" value="مدرسة تجريبية"></label>
-<label>الزمن <input id="time" value="45 دقيقة"></label>
-<label>شعار أو صورة المدرسة <input id="logo" type="file" accept="image/png,image/jpeg"></label>
-<button id="view">معاينة</button><button id="print">طباعة</button>
+<select id="pick" class="w"></select>
+<div id="meta"><input id="title" class="w" placeholder="عنوان الورقة أو الاختبار">
+<div class="row"><select id="kind"><option value="worksheet">ورقة عمل</option><option value="quiz">اختبار قصير</option><option value="exam">اختبار</option></select>
+<select id="stage"><option value="kindergarten">الروضة</option><option value="primary">الابتدائية</option><option value="intermediate">المتوسطة</option><option value="secondary">الثانوية</option></select>
+<select id="cls"></select><select id="subject"></select></div></div>
+<fieldset><legend>إعدادات الورقة (اسأل المعلم)</legend><label>طريقة التصحيح <select id="grading"><option value="auto">تلقائي</option><option value="manual">يصححه المعلم بنفسه</option></select></label> <label><input type="checkbox" id="show"> يرى الطالب درجته بعد التسليم</label></fieldset>
+<div id="cards"></div>
+<div class="row"><button id="addq">+ إضافة سؤال</button><button id="save">حفظ</button></div>
+<label>كلمات إضافية لأسئلة الفراغ (اختياري، افصل بينها بفاصلة) <input id="extra" class="w"></label>
+<p id="msg" role="status"></p>
+<details><summary>المعاينة والطباعة</summary>
+<label>اسم المدرسة <input id="school" value="مدرسة تجريبية"></label> <label>الزمن <input id="time" value="45 دقيقة"></label> <label>الشعار <input id="logo" type="file" accept="image/png,image/jpeg"></label>
+<button id="view">معاينة</button><button id="print">طباعة</button></details>
 <div id="paper" class="paper" hidden></div>
 <script>
 const API="https://br-royal-frog-bhxwghur-staff.compute.c-10.eu-central-1.aws.neon.tech/",$=id=>document.getElementById(id);
-function parse(text){
-  const rows=text.split("\n").map(l=>l.split("|").map(x=>x.trim())).filter(r=>r[0]);
-  const bank=[...new Set(rows.flatMap(r=>r[0]==="فراغ"?[r[2]]:r[0]==="بنك"?r.slice(1):[]))].sort();
-  return rows.filter(r=>r[0]!=="بنك").map((r,i)=>{
-    const [k,q,...o]=r,fail=()=>{throw new Error("راجع السؤال رقم "+(i+1))};
-    if(!q||!o[0])fail();
-    if(k==="صح"){if(!["✓","✗"].includes(o[0]))fail();return{type:"true_false",content:{text:q},key:{correct:String(o[0]==="✓")}}}
-    if(k==="فراغ")return{type:"fill_blank",content:{text:q,word_bank:bank},key:{correct:o[0]}};
-    const right=o.filter(x=>x[0]==="*");
-    if(k!=="اختيار"||right.length!==1||o.length<2)fail();
-    return{type:"multiple_choice",content:{text:q,options:o.map(x=>x.replace(/^\*/,""))},key:{correct:right[0].slice(1)}};
-  });
+const el=(tag,text,...kids)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;e.append(...kids);return e};
+const inp=(ph,val,cls)=>{const i=el("input");i.type="text";i.placeholder=ph||"";i.value=val||"";i.dir="auto";if(cls)i.className=cls;return i};
+const btn=(t,fn)=>{const b=el("button",t);b.type="button";b.onclick=fn;return b};
+let uid=0,data={classes:[],subjects:[]};
+const KINDS={multiple_choice:"اختيار من متعدد",true_false:"صح أو خطأ",fill_blank:"أكمل (يكتب الطالب)"};
+function card(item){
+  const id=++uid,c=el("div");c.className="card";
+  const type=el("select");for(const k in KINDS)type.append(new Option(KINDS[k],k));
+  const text=inp("نص السؤال",item?.content.text,"w"),body=el("div");
+  const keep=item?.type||"multiple_choice";type.value=keep;
+  const build=t=>{body.replaceChildren();
+    if(t==="true_false"){for(const [v,l] of [["true","✓ صح"],["false","✗ خطأ"]]){const r=el("input");r.type="radio";r.name="k"+id;r.value=v;r.checked=item?.type===t&&item.key.correct===v;body.append(el("label","",r," "+l)," ")}}
+    if(t==="fill_blank"){const a=inp("الإجابة الصحيحة",item?.type===t?item.key.correct:"","w");a.dataset.k="ans";body.append(a)}
+    if(t==="multiple_choice"){const list=el("div"),add=(v,ok)=>{const r=el("input");r.type="radio";r.name="k"+id;r.checked=ok;const o=el("div","",r,inp("خيار",v),btn("✕",()=>o.remove()));o.className="opt";list.append(o)};
+      const src=item?.type===t?item.content.options:["","",""];src.forEach(v=>add(v,item?.type===t&&v===item.key.correct));
+      body.append(list,btn("+ خيار",()=>add("",false)),el("small"," اختر الدائرة بجانب الإجابة الصحيحة"))}};
+  type.onchange=()=>build(type.value);build(keep);
+  c.append(el("div","",type),text,body,el("div","",btn("نسخ",()=>{c.after(card(collectOne(c,false)||undefined))}),btn("حذف",()=>c.remove())));
+  c._t=type;c._x=text;c._b=body;return c;
 }
-function format(items){
-  const lines=items.map(({type,content:c,key})=>type==="true_false"?["صح",c.text,key.correct==="true"?"✓":"✗"]:type==="fill_blank"?["فراغ",c.text,key.correct]:["اختيار",c.text,...c.options.map(o=>(o===key.correct?"*":"")+o)]);
-  const used=items.map(x=>x.key.correct),extra=[...new Set(items.flatMap(x=>x.content.word_bank||[]))].filter(w=>!used.includes(w));
-  if(extra.length)lines.push(["بنك",...extra]);
-  return lines.map(l=>l.join(" | ")).join("\n");
+function collectOne(c,strict=true,n=0){
+  const type=c._t.value,t=c._x.value.trim(),bad=m=>{if(strict)throw new Error("السؤال "+n+": "+m);return null};
+  if(!t)return bad("اكتب نص السؤال");
+  if(type==="true_false"){const r=c._b.querySelector("input:checked");if(!r)return bad("حدّد الصح أم الخطأ");return{type,content:{text:t},key:{correct:r.value}}}
+  if(type==="fill_blank"){const a=c._b.querySelector("[data-k]").value.trim();if(!a)return bad("اكتب الإجابة");return{type,content:{text:t,word_bank:[]},key:{correct:a}}}
+  const opts=[...c._b.querySelectorAll(".opt")].map(o=>({v:o.querySelector("[type=text]").value.trim(),ok:o.querySelector("[type=radio]").checked})).filter(o=>o.v);
+  if(opts.length<2)return bad("أضف خيارين على الأقل");
+  const right=opts.filter(o=>o.ok);if(right.length!==1)return bad("حدّد الإجابة الصحيحة");
+  return{type,content:{text:t,options:opts.map(o=>o.v)},key:{correct:right[0].v}};
 }
+function collect(){
+  const items=[...$("cards").children].map((c,i)=>collectOne(c,true,i+1));
+  if(!items.length)throw new Error("أضف سؤالاً واحداً على الأقل");
+  const bank=[...new Set([...items.filter(x=>x.type==="fill_blank").map(x=>x.key.correct),...$("extra").value.split(/[,،]/).map(x=>x.trim()).filter(Boolean)])].sort();
+  items.forEach(x=>{if(x.type==="fill_blank")x.content.word_bank=bank});return items;
+}
+function setSubjects(){const g=data.classes.find(c=>c.id===$("cls").value)?.grade;$("subject").replaceChildren(...data.subjects.filter(s=>s.grade===g).map(s=>new Option(s.name,s.name)))}
 async function call(id,body){
   const r=await fetch(API+(id?"?id="+id:""),{method:body?"POST":"GET",headers:{Authorization:"Bearer "+sessionStorage.getItem("t"),...(body&&{"Content-Type":"application/json"})},body:body&&JSON.stringify(body)});
   if(r.status===401)throw new Error("ادخل من لوحة التحكم أولاً");
   if(!r.ok)throw new Error("تعذّر الحفظ (لا يمكنك تعديل ورقة زميلك) ["+r.status+"]");
-  const d=await r.json();
-  $("cls").replaceChildren(...d.classes.map(x=>new Option(x.name,x.id)));
+  const d=await r.json();data=d;
+  $("cls").replaceChildren(...d.classes.map(x=>new Option(x.name+" - "+x.grade,x.id)));setSubjects();
   $("pick").replaceChildren(new Option("ورقة جديدة",""),...d.list.map(x=>new Option(x.title,x.id)));
-  $("pick").value=d.id||"";$("meta").hidden=!!d.id;$("text").value=format(d.items);
+  $("pick").value=d.id||"";$("meta").hidden=!!d.id;if(d.ws){$("grading").value=d.ws.grading;$("show").checked=d.ws.show_score}
+  $("cards").replaceChildren(...d.items.map(card));if(!d.items.length&&!d.id)$("cards").append(card());
 }
 const run=fn=>{$("msg").textContent="";return fn().catch(e=>$("msg").textContent=e.message)};
+$("cls").onchange=setSubjects;$("addq").onclick=()=>$("cards").append(card());
 $("pick").onchange=()=>run(()=>call($("pick").value));
 $("save").onclick=()=>run(async()=>{
-  const id=$("pick").value,m={title:$("title").value,stage:$("stage").value,subject:$("subject").value,kind:$("kind").value,class:$("cls").value};
-  if(!id&&!(m.title&&m.class&&m.subject))throw new Error("اكتب العنوان والمادة واختر الفصل");
-  await call("",{id,...m,items:parse($("text").value)});$("msg").textContent="تم الحفظ.";
+  const id=$("pick").value,m={title:$("title").value,stage:$("stage").value,subject:$("subject").value,kind:$("kind").value,class:$("cls").value,grading:$("grading").value,show:$("show").checked};
+  if(!id&&!(m.title&&m.class))throw new Error("اكتب العنوان واختر الفصل");
+  if(!id&&!m.subject)throw new Error("اختر المادة. إن لم تجد مواد فاطلب من مدير المدرسة إضافتها");
+  const items=collect();await call("",{id,...m,items});$("msg").textContent="تم الحفظ.";
 });
 let logo="";
-$("logo").onchange=()=>{const f=$("logo").files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{logo=rd.result;if(!$("paper").hidden)$("view").click()};rd.readAsDataURL(f)};
-const el=(tag,text,...kids)=>{const e=document.createElement(tag);if(text)e.textContent=text;e.append(...kids);return e};
+$("logo").onchange=()=>{const f=$("logo").files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{logo=rd.result};rd.readAsDataURL(f)};
 $("view").onclick=()=>run(async()=>{
-  const items=parse($("text").value),title=$("pick").value?$("pick").selectedOptions[0].text:$("title").value;
+  const items=collect(),title=$("pick").value?$("pick").selectedOptions[0].text:$("title").value;
   const img=el("img");img.alt="";img.src=logo;img.hidden=!logo;
-  const head=el("div","",el("div","",el("b",$("school").value),el("div","الزمن: "+$("time").value)),img,el("div","",el("b",title),el("div","الدرجة: ...... / "+items.length)));
-  head.className="head";
-  const parts=[head,el("p","",...["اسم الطالب: ","الفصل: "].map(t=>{const i=el("input");i.type="text";i.className="line";return el("label",t,i)}))];
-  const sections=[["true_false","صح أم خطأ"],["multiple_choice","اختر الإجابة الصحيحة"],["fill_blank","املأ الفراغ بالكلمة المناسبة"]];
+  const head=el("div","",el("div","",el("b",$("school").value),el("div","الزمن: "+$("time").value)),img,el("div","",el("b",title),el("div","الدرجة: ...... / "+items.length)));head.className="head";
+  const parts=[head,el("p","",...["اسم الطالب: ","الفصل: "].map(t=>el("label",t,inp()))) ];
   let n=0,num=0;
-  for(const [type,name] of sections){
-    const group=items.filter(x=>x.type===type);if(!group.length)continue;
-    const list=el("ol");
-    for(const {content:c} of group){
-      num++;const li=el("li",c.text);
-      if(type==="fill_blank"){const ans=el("input");ans.type="text";ans.className="line";ans.setAttribute("aria-label","إجابتك");li.append(el("div","الإجابة: ",ans))}
-      else{const box=el("div");for(const o of c.options||["✓","✗"]){const i=el("input");i.type="radio";i.name="q"+num;box.append(el("label","",i," "+o))}li.append(box)}
-      list.append(li);
-    }
-    const bank=type==="fill_blank"?[el("p","("+group[0].content.word_bank.join(" – ")+")")]:[];
-    parts.push(el("h3","السؤال "+["الأول","الثاني","الثالث"][n++]+": "+name+" ("+group.length+" درجات)"),...bank,list);
-  }
+  for(const [type,name] of [["true_false","صح أم خطأ"],["multiple_choice","اختر الإجابة الصحيحة"],["fill_blank","املأ الفراغ بالكلمة المناسبة"]]){
+    const g=items.filter(x=>x.type===type);if(!g.length)continue;const list=el("ol");
+    for(const {content:c} of g){num++;const li=el("li",c.text);
+      if(type==="fill_blank")li.append(el("div","الإجابة: ",inp()));
+      else{const box=el("div");for(const o of c.options||["✓","✗"]){const r=el("input");r.type="radio";r.name="p"+num;box.append(el("label","",r," "+o)," ")}li.append(box)}
+      list.append(li)}
+    parts.push(el("h3","القسم "+["الأول","الثاني","الثالث"][n++]+": "+name+" ("+g.length+" درجات)"),...(type==="fill_blank"?[el("p","("+g[0].content.word_bank.join(" – ")+")")]:[]),list)}
   $("paper").replaceChildren(...parts);$("paper").hidden=false;$("paper").scrollIntoView();
 });
 $("print").onclick=()=>window.print();
