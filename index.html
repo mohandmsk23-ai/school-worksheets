@@ -71,17 +71,44 @@ main.wide h1{text-align:start}
 <script>
 const AUTH="https://ep-silent-flower-bh9a770v.neonauth.c-10.eu-central-1.aws.neon.tech/neondb/auth";
 const T={
-ar:{subjh:"المواد الدراسية",subjname:"اسم المادة",staffh:"موظفو الاختبارات",mgr:"إضافة مدير مدرسة",school:"المدرسة",pname:"الاسم",add:"إضافة",teachers:"المعلمون",classes:"الفصول",cname:"اسم الفصل",grade:"الصف",teacher:"المعلم",done:"تمت الإضافة.",schools:"المدارس",sname:"اسم المدرسة",start:"بداية العقد",end:"نهاية العقد",addbtn:"إضافة مدرسة",title:"إتقان",dash:"لوحة التحكم",email:"البريد الإلكتروني",pass:"كلمة المرور",enter:"دخول",forgot:"نسيت كلمة المرور / تعيينها أول مرة",newpass:"كلمة المرور الجديدة (8 أحرف على الأقل)",save:"حفظ كلمة المرور",out:"خروج",hello:"أهلاً",sent:"إن كان البريد مسجلاً فستصلك رسالة. افحص البريد غير المرغوب أيضاً.",saved:"حُفظت كلمة المرور. ادخل بها الآن.",need:"اكتب بريدك أولاً.",bad:"تعذّر تنفيذ الطلب. تحقق من البيانات وحاول مرة أخرى.",lang:"English"},
-en:{subjh:"Subjects",subjname:"Subject name",staffh:"Exam staff",mgr:"Add school manager",school:"School",pname:"Name",add:"Add",teachers:"Teachers",classes:"Classes",cname:"Class name",grade:"Grade",teacher:"Teacher",done:"Added.",schools:"Schools",sname:"School name",start:"Contract start",end:"Contract end",addbtn:"Add school",title:"Itqan",dash:"Dashboard",email:"Email",pass:"Password",enter:"Sign in",forgot:"Forgot or set your password",newpass:"New password (8 characters or more)",save:"Save password",out:"Sign out",hello:"Welcome",sent:"If the email is registered, a message is on its way. Check spam too.",saved:"Password saved. Sign in with it now.",need:"Enter your email first.",bad:"The request failed. Check your details and try again.",lang:"العربية"}};
+ar:{edit:"تعديل",del:"حذف",newname:"الاسم الجديد",sure:"تأكيد حذف",sv:"حفظ",cancel:"إلغاء",inuse:"لا يمكن حذف فصل مرتبط بطلاب أو اختبارات. عدّل اسمه بدلاً من حذفه.",subjh:"المواد الدراسية",subjname:"اسم المادة",staffh:"موظفو الاختبارات",mgr:"إضافة مدير مدرسة",school:"المدرسة",pname:"الاسم",add:"إضافة",teachers:"المعلمون",classes:"الفصول",cname:"اسم الفصل",grade:"الصف",teacher:"المعلم",done:"تمت الإضافة.",schools:"المدارس",sname:"اسم المدرسة",start:"بداية العقد",end:"نهاية العقد",addbtn:"إضافة مدرسة",title:"إتقان",dash:"لوحة التحكم",email:"البريد الإلكتروني",pass:"كلمة المرور",enter:"دخول",forgot:"نسيت كلمة المرور / تعيينها أول مرة",newpass:"كلمة المرور الجديدة (8 أحرف على الأقل)",save:"حفظ كلمة المرور",out:"خروج",hello:"أهلاً",sent:"إن كان البريد مسجلاً فستصلك رسالة. افحص البريد غير المرغوب أيضاً.",saved:"حُفظت كلمة المرور. ادخل بها الآن.",need:"اكتب بريدك أولاً.",bad:"تعذّر تنفيذ الطلب. تحقق من البيانات وحاول مرة أخرى.",lang:"English"},
+en:{edit:"Edit",del:"Delete",newname:"New name",sure:"Confirm delete",sv:"Save",cancel:"Cancel",inuse:"Cannot delete a class with students or exams. Rename it instead.",subjh:"Subjects",subjname:"Subject name",staffh:"Exam staff",mgr:"Add school manager",school:"School",pname:"Name",add:"Add",teachers:"Teachers",classes:"Classes",cname:"Class name",grade:"Grade",teacher:"Teacher",done:"Added.",schools:"Schools",sname:"School name",start:"Contract start",end:"Contract end",addbtn:"Add school",title:"Itqan",dash:"Dashboard",email:"Email",pass:"Password",enter:"Sign in",forgot:"Forgot or set your password",newpass:"New password (8 characters or more)",save:"Save password",out:"Sign out",hello:"Welcome",sent:"If the email is registered, a message is on its way. Check spam too.",saved:"Password saved. Sign in with it now.",need:"Enter your email first.",bad:"The request failed. Check your details and try again.",lang:"العربية"}};
 const $=id=>document.getElementById(id);
 let lang="ar",user=null,key="",session="";
 const ADMIN="https://br-royal-frog-bhxwghur-admin.compute.c-10.eu-central-1.aws.neon.tech/";
 async function staffs(body){
   const u=ADMIN.replace("-admin.","-school."),r=await fetch(u,{method:body?"POST":"GET",headers:{Authorization:"Bearer "+session,...(body&&{"Content-Type":"application/json"})},body:body&&JSON.stringify(body)});
   if(!r.ok)throw new Error(r.status);
-  const d=await r.json(),li=t=>{const e=document.createElement("li");e.textContent=t;return e};
-  $("staffs").replaceChildren(...d.staff.map(x=>li(x.name)));
-  $("subjs").replaceChildren(...d.subjects.map(x=>li(x.grade+": "+x.name)));
+  await r.json();await manage();
+}
+async function mcall(body){
+  const r=await fetch(ADMIN.replace("-admin.","-manage."),{method:body?"POST":"GET",headers:{Authorization:"Bearer "+session,...(body&&{"Content-Type":"application/json"})},body:body&&JSON.stringify(body)});
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error==="inuse"?"inuse":r.status)}
+  return r.json();
+}
+async function manage(){
+  const d=await mcall(),L=()=>T[lang],mk=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
+  const b=(t,fn)=>{const x=mk("button",t);x.type="button";x.style.cssText="width:auto;margin:0 4px;padding:3px 10px";x.onclick=()=>run(fn);return x};
+  const li=(text,...btns)=>{const e=document.createElement("li");e.append(text+" ",...btns);return e};
+  const redo=async f=>{await f();await load()};
+  const ask=(label,cur,payload,act)=>{const n=prompt(label,cur);if(n&&n.trim())return redo(()=>mcall({action:act,...payload,name:n.trim()}))};
+  const person=kind=>x=>li(x.name+" - "+(x.email||""),
+    b(L().edit,()=>ask(L().newname,x.name,{kind,id:x.id},"rename")),
+    b(L().del,async()=>{if(confirm(L().sure+": "+x.name+"؟"))await redo(()=>mcall({action:"remove",kind,id:x.id}))}));
+  $("staffs").replaceChildren(...d.staff.map(person("staff")));
+  $("teachers").replaceChildren(...d.teachers.map(person("teacher")));
+  $("subjs").replaceChildren(...d.subjects.map(x=>li(x.grade+": "+x.name,
+    b(L().edit,()=>ask(L().newname,x.name,{id:x.id},"subject")),
+    b(L().del,async()=>{if(confirm(L().sure+": "+x.name+"؟"))await redo(()=>mcall({action:"rmsubject",id:x.id}))}))));
+  $("classes").replaceChildren(...d.classes.map(x=>{const row=li(x.name+" - "+x.grade+(x.teacher?" ("+x.teacher+")":""));
+    row.append(b(L().edit,async()=>{
+      const n=document.createElement("input"),g=document.createElement("input"),t=document.createElement("select");n.value=x.name;g.value=x.grade;n.dir=g.dir="auto";
+      t.append(new Option("-",""),...d.teachers.map(p=>new Option(p.name,p.id)));t.value=x.teacher_id||"";
+      const f=document.createElement("div");
+      f.append(n,g,t,b(L().sv,()=>redo(()=>mcall({action:"class",id:x.id,name:n.value,grade:g.value,teacher:t.value}))),b(L().cancel,()=>load()));
+      row.replaceChildren(f)}),
+      b(L().del,async()=>{if(confirm(L().sure+": "+x.name+"؟"))await redo(()=>mcall({action:"rmclass",id:x.id}))}));
+    return row}));
   const g=$("gradesel").value;$("gradesel").replaceChildren(...d.grades.map(x=>new Option(x,x)));if(g)$("gradesel").value=g;
 }
 let role="",tab="staff";
@@ -90,7 +117,7 @@ function setTabs(){document.querySelectorAll("[data-tab]").forEach(p=>p.hidden=r
 async function load(body){
   const r=await fetch(ADMIN,{method:body?"POST":"GET",headers:{Authorization:"Bearer "+session,...(body&&{"Content-Type":"application/json"})},body:body&&JSON.stringify(body)});
   if(!r.ok)throw new Error(r.status);
-  const d=await r.json();if(d.role==="school_admin")staffs();const el=(tag,text,value)=>{const e=document.createElement(tag);e.textContent=text;if(value)e.value=value;return e};
+  const d=await r.json();if(d.role==="school_admin")manage();const el=(tag,text,value)=>{const e=document.createElement(tag);e.textContent=text;if(value)e.value=value;return e};
   document.querySelectorAll("[data-r]").forEach(e=>e.hidden=!e.dataset.r.split(" ").includes(d.role));
   role=d.role;setTabs();
   for(const k of ["schools","teachers","classes"])$(k).replaceChildren(...d[k].map(x=>el("li",x.name+(x.grade?" - "+x.grade:""))));
@@ -112,7 +139,7 @@ async function api(path,body){
 function show(id){["login","reset","home"].forEach(v=>$(v).hidden=v!==id);
   const inside=id==="home";document.querySelector("main").classList.toggle("wide",inside);
   document.querySelector("h1").dataset.t=inside?"dash":"title";paint()}
-async function run(fn){say("");try{await fn()}catch(e){say("bad");$("msg").textContent+=" ["+e.message+"]"}}
+async function run(fn){say("");try{await fn()}catch(e){if(e.message==="inuse")return say("inuse");say("bad");$("msg").textContent+=" ["+e.message+"]"}}
 const token=new URLSearchParams(location.search).get("token");
 if(token)show("reset");
 $("lang").onclick=()=>{lang=lang==="ar"?"en":"ar";paint()};
