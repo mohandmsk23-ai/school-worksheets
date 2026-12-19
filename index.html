@@ -49,6 +49,7 @@ main.wide h1{text-align:start}
       </div>
       <nav id="tabbar" data-r="school_admin"><button type="button" data-k="staff" data-t="staffh"></button><button type="button" data-k="subj" data-t="subjh"></button><button type="button" data-k="teachers" data-t="teachers"></button><button type="button" data-k="classes" data-t="classes"></button></nav>
       <p data-r="staff"><a href="/staff.html">اختباراتي</a></p>
+      <p data-r="teacher"><a href="/exam.html">إنشاء اختبار</a></p>
       <p data-r="teacher"><a href="/class.html">طلابي والاختبارات</a></p>
       <section data-tab="staff">
       <form data-r="school_admin" id="staffform"><h2 data-t="staffh"></h2><ul id="staffs"></ul><label data-t="pname"></label><input name="name" required dir="auto"><label data-t="email"></label><input name="email" type="email" required><button data-t="add"></button></form>
@@ -71,8 +72,8 @@ main.wide h1{text-align:start}
 <script>
 const AUTH="https://ep-silent-flower-bh9a770v.neonauth.c-10.eu-central-1.aws.neon.tech/neondb/auth";
 const T={
-ar:{edit:"تعديل",del:"حذف",newname:"الاسم الجديد",sure:"تأكيد حذف",sv:"حفظ",cancel:"إلغاء",inuse:"لا يمكن حذف فصل مرتبط بطلاب أو اختبارات. عدّل اسمه بدلاً من حذفه.",subjh:"المواد الدراسية",subjname:"اسم المادة",staffh:"موظفو الاختبارات",mgr:"إضافة مدير مدرسة",school:"المدرسة",pname:"الاسم",add:"إضافة",teachers:"المعلمون",classes:"الفصول",cname:"اسم الفصل",grade:"الصف",teacher:"المعلم",done:"تمت الإضافة.",schools:"المدارس",sname:"اسم المدرسة",start:"بداية العقد",end:"نهاية العقد",addbtn:"إضافة مدرسة",title:"إتقان",dash:"لوحة التحكم",email:"البريد الإلكتروني",pass:"كلمة المرور",enter:"دخول",forgot:"نسيت كلمة المرور / تعيينها أول مرة",newpass:"كلمة المرور الجديدة (8 أحرف على الأقل)",save:"حفظ كلمة المرور",out:"خروج",hello:"أهلاً",sent:"إن كان البريد مسجلاً فستصلك رسالة. افحص البريد غير المرغوب أيضاً.",saved:"حُفظت كلمة المرور. ادخل بها الآن.",need:"اكتب بريدك أولاً.",bad:"تعذّر تنفيذ الطلب. تحقق من البيانات وحاول مرة أخرى.",lang:"English"},
-en:{edit:"Edit",del:"Delete",newname:"New name",sure:"Confirm delete",sv:"Save",cancel:"Cancel",inuse:"Cannot delete a class with students or exams. Rename it instead.",subjh:"Subjects",subjname:"Subject name",staffh:"Exam staff",mgr:"Add school manager",school:"School",pname:"Name",add:"Add",teachers:"Teachers",classes:"Classes",cname:"Class name",grade:"Grade",teacher:"Teacher",done:"Added.",schools:"Schools",sname:"School name",start:"Contract start",end:"Contract end",addbtn:"Add school",title:"Itqan",dash:"Dashboard",email:"Email",pass:"Password",enter:"Sign in",forgot:"Forgot or set your password",newpass:"New password (8 characters or more)",save:"Save password",out:"Sign out",hello:"Welcome",sent:"If the email is registered, a message is on its way. Check spam too.",saved:"Password saved. Sign in with it now.",need:"Enter your email first.",bad:"The request failed. Check your details and try again.",lang:"العربية"}};
+ar:{tsubj:"المواد",nosubj:"أضف المواد من تبويب المواد الدراسية أولاً.",edit:"تعديل",del:"حذف",newname:"الاسم الجديد",sure:"تأكيد حذف",sv:"حفظ",cancel:"إلغاء",inuse:"لا يمكن حذف فصل مرتبط بطلاب أو اختبارات. عدّل اسمه بدلاً من حذفه.",subjh:"المواد الدراسية",subjname:"اسم المادة",staffh:"موظفو الاختبارات",mgr:"إضافة مدير مدرسة",school:"المدرسة",pname:"الاسم",add:"إضافة",teachers:"المعلمون",classes:"الفصول",cname:"اسم الفصل",grade:"الصف",teacher:"المعلم",done:"تمت الإضافة.",schools:"المدارس",sname:"اسم المدرسة",start:"بداية العقد",end:"نهاية العقد",addbtn:"إضافة مدرسة",title:"إتقان",dash:"لوحة التحكم",email:"البريد الإلكتروني",pass:"كلمة المرور",enter:"دخول",forgot:"نسيت كلمة المرور / تعيينها أول مرة",newpass:"كلمة المرور الجديدة (8 أحرف على الأقل)",save:"حفظ كلمة المرور",out:"خروج",hello:"أهلاً",sent:"إن كان البريد مسجلاً فستصلك رسالة. افحص البريد غير المرغوب أيضاً.",saved:"حُفظت كلمة المرور. ادخل بها الآن.",need:"اكتب بريدك أولاً.",bad:"تعذّر تنفيذ الطلب. تحقق من البيانات وحاول مرة أخرى.",lang:"English"},
+en:{tsubj:"Subjects",nosubj:"Add subjects in the Subjects tab first.",edit:"Edit",del:"Delete",newname:"New name",sure:"Confirm delete",sv:"Save",cancel:"Cancel",inuse:"Cannot delete a class with students or exams. Rename it instead.",subjh:"Subjects",subjname:"Subject name",staffh:"Exam staff",mgr:"Add school manager",school:"School",pname:"Name",add:"Add",teachers:"Teachers",classes:"Classes",cname:"Class name",grade:"Grade",teacher:"Teacher",done:"Added.",schools:"Schools",sname:"School name",start:"Contract start",end:"Contract end",addbtn:"Add school",title:"Itqan",dash:"Dashboard",email:"Email",pass:"Password",enter:"Sign in",forgot:"Forgot or set your password",newpass:"New password (8 characters or more)",save:"Save password",out:"Sign out",hello:"Welcome",sent:"If the email is registered, a message is on its way. Check spam too.",saved:"Password saved. Sign in with it now.",need:"Enter your email first.",bad:"The request failed. Check your details and try again.",lang:"العربية"}};
 const $=id=>document.getElementById(id);
 let lang="ar",user=null,key="",session="";
 const ADMIN="https://br-royal-frog-bhxwghur-admin.compute.c-10.eu-central-1.aws.neon.tech/";
@@ -96,7 +97,14 @@ async function manage(){
     b(L().edit,()=>ask(L().newname,x.name,{kind,id:x.id},"rename")),
     b(L().del,async()=>{if(confirm(L().sure+": "+x.name+"؟"))await redo(()=>mcall({action:"remove",kind,id:x.id}))}));
   $("staffs").replaceChildren(...d.staff.map(person("staff")));
-  $("teachers").replaceChildren(...d.teachers.map(person("teacher")));
+  $("teachers").replaceChildren(...d.teachers.map(x=>{const row=person("teacher")(x);
+    row.append(b(L().tsubj,async()=>{
+      const mine=new Set(d.tsub.filter(t=>t.teacher_id===x.id).map(t=>t.subject_id)),f=document.createElement("div");
+      const boxes=d.subjects.map(j=>{const c=document.createElement("input");c.type="checkbox";c.checked=mine.has(j.id);c.value=j.id;c.style.width="auto";const l=document.createElement("label");l.style.display="block";l.append(c," "+j.grade+": "+j.name);f.append(l);return c});
+      if(!d.subjects.length)f.append(mk("p",L().nosubj));
+      f.append(b(L().sv,()=>redo(()=>mcall({action:"tsubjects",teacher:x.id,subjects:boxes.filter(c=>c.checked).map(c=>c.value)}))),b(L().cancel,()=>load()));
+      row.replaceChildren(f)}));
+    return row}));
   $("subjs").replaceChildren(...d.subjects.map(x=>li(x.grade+": "+x.name,
     b(L().edit,()=>ask(L().newname,x.name,{id:x.id},"subject")),
     b(L().del,async()=>{if(confirm(L().sure+": "+x.name+"؟"))await redo(()=>mcall({action:"rmsubject",id:x.id}))}))));
