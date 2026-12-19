@@ -8,15 +8,17 @@ const run=fn=>{$("msg").textContent="";return fn().catch(e=>$("msg").textContent
 const token=new URLSearchParams(location.search).get("a");let code="";
 function done(d){$("enter").hidden=$("exam").hidden=true;$("title").textContent="تم تسليم إجابتك. شكراً لك."+(d&&d.total?" درجتك: "+d.score+" من "+d.total:"")}
 $("enter").onsubmit=e=>{e.preventDefault();run(async()=>{code=$("code").value;const d=await call({token,code});if(d.done)return done(d);
-  $("title").textContent=d.title;const parts=[el("p","الطالب: "+d.student)];let n=0;
-  for(const [type,name] of [["true_false","صح أم خطأ"],["multiple_choice","اختر الإجابة الصحيحة"],["fill_blank","املأ الفراغ"]]){
-    const group=d.items.filter(x=>x.type===type);if(!group.length)continue;const list=el("ol");
-    for(const x of group){const li=el("li",x.content.text);
-      if(type==="fill_blank"){const i=el("input");i.name=x.id;i.className="w";li.append(i)}
-      else{const box=el("div");for(const o of x.content.options||["✓","✗"]){const i=el("input");i.type="radio";i.name=x.id;i.value=type==="true_false"?String(o==="✓"):o;box.append(el("label","",i," "+o))}li.append(box)}
+  $("title").textContent=d.title;const parts=[el("p","الطالب: "+d.student)];
+  const NAMES={true_false:"صح أم خطأ",multiple_choice:"اختر الإجابة الصحيحة",fill_blank:"املأ الفراغ"};
+  const groups=[];for(const x of d.items){const k=x.content.section?"s"+x.content.section.i:"t"+x.type;let g=groups[groups.length-1];if(!g||g.k!==k){g={k,sec:x.content.section,items:[]};groups.push(g)}g.items.push(x)}
+  for(const g of groups){parts.push(el("h2",g.sec?.title||NAMES[g.items[0].type]));if(g.sec?.desc)parts.push(el("p",g.sec.desc));
+    const fb=g.items.find(x=>x.type==="fill_blank");if(fb&&fb.content.word_bank?.length)parts.push(el("p","("+fb.content.word_bank.join(" – ")+")"));
+    const list=el("ol");
+    for(const x of g.items){const li=el("li",x.content.text+" ["+(x.content.points??1)+"]");
+      if(x.type==="fill_blank"){const i=el("input");i.name=x.id;i.className="w";li.append(i)}
+      else{const box=el("div");for(const o of x.content.options||["✓","✗"]){const i=el("input");i.type="radio";i.name=x.id;i.value=x.type==="true_false"?String(o==="✓"):o;box.append(el("label","",i," "+o))}li.append(box)}
       list.append(li)}
-    const bank=type==="fill_blank"?[el("p","("+group[0].content.word_bank.join(" – ")+")")]:[];
-    parts.push(el("h2",["القسم الأول","القسم الثاني","القسم الثالث"][n++]+": "+name),...bank,list)}
+    parts.push(list)}
   parts.push(el("button","تسليم"));$("exam").replaceChildren(...parts);$("enter").hidden=true;$("exam").hidden=false})};
 let sure=false;
 $("exam").onsubmit=e=>{e.preventDefault();const b=e.target.querySelector("button");if(!sure){sure=true;b.textContent="اضغط مرة أخرى لتأكيد التسليم";return}

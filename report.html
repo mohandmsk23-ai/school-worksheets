@@ -1,0 +1,30 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إتقان - تقرير النتائج</title>
+<style>:root{color-scheme:light dark}body{font-family:"Segoe UI",Tahoma,sans-serif;max-width:800px;margin:auto;padding:16px}select,button{font:inherit;padding:9px;margin:4px 0}table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid #8886;padding:6px;text-align:start}#msg{color:#c0392b}@media print{a,select,button{display:none}}</style>
+<a href="/results.html">التصحيح</a> | <a href="/class.html">فصولي</a><h1>تقرير النتائج</h1>
+<select id="pick"></select> <button id="print">طباعة / PDF</button><p id="msg" role="status"></p><section id="out"></section>
+<script>
+const API="https://br-royal-frog-bhxwghur-grade.compute.c-10.eu-central-1.aws.neon.tech/",$=id=>document.getElementById(id);
+const el=(tag,text,...kids)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;e.append(...kids);return e};
+async function call(path){const r=await fetch(API+path,{headers:{Authorization:"Bearer "+sessionStorage.getItem("t")}});
+  if(!r.ok)throw new Error(r.status===401?"ادخل من لوحة التحكم بحساب المعلم":"تعذّر تحميل البيانات ["+r.status+"]");return r.json()}
+const run=fn=>{$("msg").textContent="";return fn().catch(e=>$("msg").textContent=e.message)};
+const pct=(a,b)=>b?Math.round(100*a/b)+"%":"-";
+const table=(head,rows)=>{const t=el("table");t.append(el("tr","",...head.map(h=>el("th",h))),...rows.map(r=>el("tr","",...r.map(c=>el("td",String(c))))));return t};
+let all={subs:[],students:[]};
+async function show(key){
+  const subs=all.subs.filter(s=>s.title+" | "+s.class===key);if(!subs.length)return;
+  const done=subs.filter(s=>!Number(s.pending)),scores=done.map(s=>Number(s.score)),total=Number(subs[0].total);
+  const sum=scores.reduce((a,b)=>a+b,0),names=new Set(subs.map(s=>s.student));
+  const absent=all.students.filter(t=>t.class===subs[0].class&&!names.has(t.name)).map(t=>t.name);
+  const q={};
+  for(const s of subs)for(const a of (await call("?s="+s.id)).answers){const o=q[a.id]||(q[a.id]={text:a.text,points:Number(a.points),n:0,ok:0,wait:0});o.n++;if(a.score===null)o.wait++;else if(Number(a.score)===Number(a.points))o.ok++}
+  $("out").replaceChildren(el("h2",key),
+    table(["المؤشر","القيمة"],[["سلّموا",subs.length],["لم يسلّموا",absent.length],["بانتظار التصحيح",subs.length-done.length],["الدرجة الكاملة",total],["المتوسط",done.length?(sum/done.length).toFixed(1):"-"],["أعلى درجة",done.length?Math.max(...scores):"-"],["أقل درجة",done.length?Math.min(...scores):"-"]]),
+    el("h3","نسبة الإجابة الصحيحة لكل سؤال"),
+    table(["السؤال","الدرجة","أجابوا","صحيحة","النسبة"],Object.values(q).map(o=>[o.text,o.points,o.n,o.ok+(o.wait?" (+"+o.wait+" بانتظار التصحيح)":""),pct(o.ok,o.n-o.wait)])),
+    el("h3","الطلاب"),table(["الطالب","الدرجة"],[...subs.map(s=>[s.student,Number(s.pending)?"بانتظار التصحيح":Number(s.score)+" / "+total]),...absent.map(n=>[n,"لم يسلّم"])]));
+}
+run(async()=>{all=await call("");const keys=[...new Set(all.subs.map(s=>s.title+" | "+s.class))];
+  $("pick").replaceChildren(...keys.map(k=>new Option(k,k)));$("pick").onchange=()=>run(()=>show($("pick").value));if(keys.length)await show(keys[0]);else $("msg").textContent="لا توجد تسليمات بعد."});
+$("print").onclick=()=>window.print();
+</script>

@@ -4,7 +4,7 @@
 @media print{body>:not(#paper){display:none}}</style>
 <a href="/">لوحة التحكم</a><h1>محرر الأوراق</h1>
 <select id="pick"></select>
-<div id="meta"><input id="title" placeholder="عنوان الورقة"><select id="stage"><option value="kindergarten">الروضة</option><option value="primary">الابتدائية</option><option value="intermediate">المتوسطة</option><option value="secondary">الثانوية</option></select><input id="grade" placeholder="الصف"><input id="subject" placeholder="المادة"></div>
+<div id="meta"><input id="title" placeholder="عنوان الورقة"><select id="stage"><option value="primary">الابتدائية</option><option value="intermediate">المتوسطة</option><option value="secondary">الثانوية</option></select><input id="grade" placeholder="الصف"><input id="subject" placeholder="المادة"></div>
 <pre>سطر لكل سؤال، والأجزاء مفصولة بالرمز |
 صح | نص العبارة | ✓ أو ✗
 اختيار | نص السؤال | خيار | *الخيار الصحيح | خيار
@@ -43,7 +43,7 @@ async function call(id,body){
   if(r.status===401)throw new Error("ادخل من لوحة التحكم أولاً");
   if(!r.ok)throw new Error("تعذّر الحفظ أو التحميل ["+r.status+"]");
   const d=await r.json();
-  $("pick").replaceChildren(new Option("ورقة جديدة",""),...d.list.map(x=>new Option(x.title,x.id)));
+  $("pick").replaceChildren(new Option("اختبار جديد",""),...d.list.map(x=>new Option(x.title,x.id)));
   $("pick").value=d.id||"";$("meta").hidden=!!d.id;$("text").value=format(d.items);
 }
 const run=fn=>{$("msg").textContent="";return fn().catch(e=>$("msg").textContent=e.message)};
