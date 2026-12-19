@@ -17,7 +17,7 @@ select{border:1px solid var(--line);background:var(--card);color:inherit}
 input{border:1px solid var(--line);background:transparent;color:inherit;direction:ltr}
 button{margin-top:16px;border:0;background:var(--accent);color:var(--card);cursor:pointer}
 button.link{background:none;color:var(--accent);margin-top:8px}
-[hidden]{display:none}
+[hidden],nav[hidden],section[hidden]{display:none!important}
 nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}nav button{flex:1;min-width:110px;margin:0;background:transparent;color:var(--ink);border:1px solid var(--line)}nav button[aria-pressed=true]{background:var(--accent);color:var(--card)}
 h1{text-align:center}
 main.wide{max-width:760px;align-self:start}
