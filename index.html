@@ -18,7 +18,7 @@ input{border:1px solid var(--line);background:transparent;color:inherit;directio
 button{margin-top:16px;border:0;background:var(--accent);color:var(--card);cursor:pointer}
 button.link{background:none;color:var(--accent);margin-top:8px}
 [hidden]{display:none}
-#tabbar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}#tabbar button{flex:1;min-width:110px;margin:0;background:transparent;color:var(--ink);border:1px solid var(--line)}#tabbar button[aria-pressed=true]{background:var(--accent);color:var(--card)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}nav button{flex:1;min-width:110px;margin:0;background:transparent;color:var(--ink);border:1px solid var(--line)}nav button[aria-pressed=true]{background:var(--accent);color:var(--card)}
 h1{text-align:center}
 main.wide{max-width:760px;align-self:start}
 main.wide h1{text-align:start}
@@ -43,9 +43,14 @@ main.wide h1{text-align:start}
     <p id="hello"></p>
     <div id="admin">
       <div data-r="system_admin"><p><a href="/editor.html">محرر الأوراق / Editor</a></p>
-        <h2 data-t="schools"></h2><ul id="schools"></ul>
-        <form id="schoolform"><h3 data-t="newschool"></h3><label data-t="sname"></label><input name="name" required dir="auto"><label data-t="trial"></label><select name="trial"><option value="0" data-t="notrial"></option><option value="1" data-t="t1"></option><option value="3" data-t="t3"></option><option value="12" data-t="t12"></option></select><label data-t="start"></label><input name="start" type="date"><label data-t="end"></label><input name="end" type="date"><button data-t="addbtn"></button></form>
-        <form data-a="manager"><h2 data-t="mgr"></h2><label data-t="school"></label><select name="school" required></select><label data-t="pname"></label><input name="name" required dir="auto"><label data-t="email"></label><input name="email" type="email" required><button data-t="add"></button></form>
+        <nav data-r="system_admin"><button type="button" data-k="sschools" data-t="schools"></button><button type="button" data-k="snew" data-t="newschool"></button><button type="button" data-k="smgr" data-t="mgr"></button></nav>
+        <section data-tab="sschools"><ul id="schools"></ul></section>
+        <section data-tab="snew">
+        <form id="schoolform"><label data-t="sname"></label><input name="name" required dir="auto"><label data-t="trial"></label><select name="trial"><option value="0" data-t="notrial"></option><option value="1" data-t="t1"></option><option value="3" data-t="t3"></option><option value="12" data-t="t12"></option></select><label data-t="start"></label><input name="start" type="date"><label data-t="end"></label><input name="end" type="date"><button data-t="addbtn"></button></form>
+        </section>
+        <section data-tab="smgr">
+        <form data-a="manager"><label data-t="school"></label><select name="school" required></select><label data-t="pname"></label><input name="name" required dir="auto"><label data-t="email"></label><input name="email" type="email" required><button data-t="add"></button></form>
+        </section>
       </div>
       <nav id="tabbar" data-r="school_admin"><button type="button" data-k="staff" data-t="staffh"></button><button type="button" data-k="subj" data-t="subjh"></button><button type="button" data-k="teachers" data-t="teachers"></button><button type="button" data-k="classes" data-t="classes"></button></nav>
       <p data-r="staff"><a href="/staff.html">اختباراتي</a></p>
@@ -137,9 +142,10 @@ async function sch(){
       b(L().del,async()=>{if(prompt(L().typename)===x.name){await scall({action:"delete",id:x.id});await load()}}),url);
     return li}));
 }
-let role="",tab="staff";
-function setTabs(){document.querySelectorAll("[data-tab]").forEach(p=>p.hidden=role==="school_admin"?p.dataset.tab!==tab:!(role==="teacher"&&p.dataset.tab==="classes"));
-  document.querySelectorAll("#tabbar button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===tab)))}
+let role="",tab="staff",stab="sschools";
+function setTabs(){const cur=role==="system_admin"?stab:tab;
+  document.querySelectorAll("[data-tab]").forEach(p=>p.hidden=role==="teacher"?p.dataset.tab!=="classes":p.dataset.tab!==cur);
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===cur)))}
 async function load(body){
   const r=await fetch(ADMIN,{method:body?"POST":"GET",headers:{Authorization:"Bearer "+session,...(body&&{"Content-Type":"application/json"})},body:body&&JSON.stringify(body)});
   if(!r.ok)throw new Error(r.status);
@@ -193,8 +199,8 @@ document.querySelectorAll("[data-a]").forEach(f=>{f.onsubmit=e=>{e.preventDefaul
   await load({action:f.dataset.a,...Object.fromEntries(new FormData(f))});f.reset();say("done");
 })}});
 document.querySelectorAll("[data-r],[data-tab]").forEach(e=>e.hidden=true);
-document.querySelectorAll("#tabbar button").forEach(b=>b.onclick=()=>{tab=b.dataset.k;setTabs()});
-$("schoolform").onsubmit=e=>{e.preventDefault();act({action:"create",...Object.fromEntries(new FormData(e.target))});e.target.reset();say("done")};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{if(role==="system_admin")stab=b.dataset.k;else tab=b.dataset.k;setTabs()});
+$("schoolform").onsubmit=e=>{e.preventDefault();stab="sschools";act({action:"create",...Object.fromEntries(new FormData(e.target))});e.target.reset();say("done")};
 $("subjform").onsubmit=e=>{e.preventDefault();run(async()=>{await staffs({action:"subject",...Object.fromEntries(new FormData(e.target))});e.target.reset();say("done")})};
 $("staffform").onsubmit=e=>{e.preventDefault();run(async()=>{await staffs(Object.fromEntries(new FormData(e.target)));e.target.reset();say("done")})};
 paint();
