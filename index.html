@@ -44,7 +44,7 @@ main.wide h1{text-align:start}
     <div id="admin">
       <div data-r="system_admin"><p><a href="/editor.html">محرر الأوراق / Editor</a></p>
         <h2 data-t="schools"></h2><ul id="schools"></ul>
-        <form data-a="school"><label data-t="sname"></label><input name="name" required dir="auto"><label data-t="start"></label><input name="start" type="date"><label data-t="end"></label><input name="end" type="date"><button data-t="addbtn"></button></form>
+        <form id="schoolform"><h3 data-t="newschool"></h3><label data-t="sname"></label><input name="name" required dir="auto"><label data-t="trial"></label><select name="trial"><option value="0" data-t="notrial"></option><option value="1" data-t="t1"></option><option value="3" data-t="t3"></option><option value="12" data-t="t12"></option></select><label data-t="start"></label><input name="start" type="date"><label data-t="end"></label><input name="end" type="date"><button data-t="addbtn"></button></form>
         <form data-a="manager"><h2 data-t="mgr"></h2><label data-t="school"></label><select name="school" required></select><label data-t="pname"></label><input name="name" required dir="auto"><label data-t="email"></label><input name="email" type="email" required><button data-t="add"></button></form>
       </div>
       <nav id="tabbar" data-r="school_admin"><button type="button" data-k="staff" data-t="staffh"></button><button type="button" data-k="subj" data-t="subjh"></button><button type="button" data-k="teachers" data-t="teachers"></button><button type="button" data-k="classes" data-t="classes"></button></nav>
@@ -72,8 +72,8 @@ main.wide h1{text-align:start}
 <script>
 const AUTH="https://ep-silent-flower-bh9a770v.neonauth.c-10.eu-central-1.aws.neon.tech/neondb/auth";
 const T={
-ar:{tsubj:"المواد",nosubj:"أضف المواد من تبويب المواد الدراسية أولاً.",edit:"تعديل",del:"حذف",newname:"الاسم الجديد",sure:"تأكيد حذف",sv:"حفظ",cancel:"إلغاء",inuse:"لا يمكن حذف فصل مرتبط بطلاب أو اختبارات. عدّل اسمه بدلاً من حذفه.",subjh:"المواد الدراسية",subjname:"اسم المادة",staffh:"موظفو الاختبارات",mgr:"إضافة مدير مدرسة",school:"المدرسة",pname:"الاسم",add:"إضافة",teachers:"المعلمون",classes:"الفصول",cname:"اسم الفصل",grade:"الصف",teacher:"المعلم",done:"تمت الإضافة.",schools:"المدارس",sname:"اسم المدرسة",start:"بداية العقد",end:"نهاية العقد",addbtn:"إضافة مدرسة",title:"إتقان",dash:"لوحة التحكم",email:"البريد الإلكتروني",pass:"كلمة المرور",enter:"دخول",forgot:"نسيت كلمة المرور / تعيينها أول مرة",newpass:"كلمة المرور الجديدة (8 أحرف على الأقل)",save:"حفظ كلمة المرور",out:"خروج",hello:"أهلاً",sent:"إن كان البريد مسجلاً فستصلك رسالة. افحص البريد غير المرغوب أيضاً.",saved:"حُفظت كلمة المرور. ادخل بها الآن.",need:"اكتب بريدك أولاً.",bad:"تعذّر تنفيذ الطلب. تحقق من البيانات وحاول مرة أخرى.",lang:"English"},
-en:{tsubj:"Subjects",nosubj:"Add subjects in the Subjects tab first.",edit:"Edit",del:"Delete",newname:"New name",sure:"Confirm delete",sv:"Save",cancel:"Cancel",inuse:"Cannot delete a class with students or exams. Rename it instead.",subjh:"Subjects",subjname:"Subject name",staffh:"Exam staff",mgr:"Add school manager",school:"School",pname:"Name",add:"Add",teachers:"Teachers",classes:"Classes",cname:"Class name",grade:"Grade",teacher:"Teacher",done:"Added.",schools:"Schools",sname:"School name",start:"Contract start",end:"Contract end",addbtn:"Add school",title:"Itqan",dash:"Dashboard",email:"Email",pass:"Password",enter:"Sign in",forgot:"Forgot or set your password",newpass:"New password (8 characters or more)",save:"Save password",out:"Sign out",hello:"Welcome",sent:"If the email is registered, a message is on its way. Check spam too.",saved:"Password saved. Sign in with it now.",need:"Enter your email first.",bad:"The request failed. Check your details and try again.",lang:"العربية"}};
+ar:{newschool:"مدرسة جديدة",trial:"تجربة مجانية",notrial:"بدون تجربة (عقد بالتواريخ)",t1:"تجربة شهر",t3:"تجربة 3 أشهر",t12:"تجربة سنة",off:"موقوفة",expired:"منتهية",paid:"عقد",copy:"نسخ الرابط",turnoff:"إيقاف",turnon:"تشغيل",extend:"تمديد/عقد",enddate:"تاريخ نهاية العقد (YYYY-MM-DD)",newlink:"رابط جديد",rename:"تغيير الاسم",typename:"للحذف النهائي اكتب اسم المدرسة بالضبط:",sure2:"سيُحذف رابط المدرسة القديم. متابعة؟",wrong:"هذا الحساب لا يتبع هذه المدرسة. افتح رابط مدرستك.",offmsg:"اشتراك المدرسة متوقف أو منتهٍ. تواصل مع الإدارة.",tsubj:"المواد",nosubj:"أضف المواد من تبويب المواد الدراسية أولاً.",edit:"تعديل",del:"حذف",newname:"الاسم الجديد",sure:"تأكيد حذف",sv:"حفظ",cancel:"إلغاء",inuse:"لا يمكن حذف فصل مرتبط بطلاب أو اختبارات. عدّل اسمه بدلاً من حذفه.",subjh:"المواد الدراسية",subjname:"اسم المادة",staffh:"موظفو الاختبارات",mgr:"إضافة مدير مدرسة",school:"المدرسة",pname:"الاسم",add:"إضافة",teachers:"المعلمون",classes:"الفصول",cname:"اسم الفصل",grade:"الصف",teacher:"المعلم",done:"تمت الإضافة.",schools:"المدارس",sname:"اسم المدرسة",start:"بداية العقد",end:"نهاية العقد",addbtn:"إضافة مدرسة",title:"إتقان",dash:"لوحة التحكم",email:"البريد الإلكتروني",pass:"كلمة المرور",enter:"دخول",forgot:"نسيت كلمة المرور / تعيينها أول مرة",newpass:"كلمة المرور الجديدة (8 أحرف على الأقل)",save:"حفظ كلمة المرور",out:"خروج",hello:"أهلاً",sent:"إن كان البريد مسجلاً فستصلك رسالة. افحص البريد غير المرغوب أيضاً.",saved:"حُفظت كلمة المرور. ادخل بها الآن.",need:"اكتب بريدك أولاً.",bad:"تعذّر تنفيذ الطلب. تحقق من البيانات وحاول مرة أخرى.",lang:"English"},
+en:{newschool:"New school",trial:"Free trial",notrial:"No trial (contract dates)",t1:"1-month trial",t3:"3-month trial",t12:"1-year trial",off:"Off",expired:"Expired",paid:"Contract",copy:"Copy link",turnoff:"Turn off",turnon:"Turn on",extend:"Extend/contract",enddate:"Contract end date (YYYY-MM-DD)",newlink:"New link",rename:"Rename",typename:"To delete permanently, type the school name exactly:",sure2:"The old school link will stop working. Continue?",wrong:"This account does not belong to this school. Open your school link.",offmsg:"This school is off or expired. Contact the administrator.",tsubj:"Subjects",nosubj:"Add subjects in the Subjects tab first.",edit:"Edit",del:"Delete",newname:"New name",sure:"Confirm delete",sv:"Save",cancel:"Cancel",inuse:"Cannot delete a class with students or exams. Rename it instead.",subjh:"Subjects",subjname:"Subject name",staffh:"Exam staff",mgr:"Add school manager",school:"School",pname:"Name",add:"Add",teachers:"Teachers",classes:"Classes",cname:"Class name",grade:"Grade",teacher:"Teacher",done:"Added.",schools:"Schools",sname:"School name",start:"Contract start",end:"Contract end",addbtn:"Add school",title:"Itqan",dash:"Dashboard",email:"Email",pass:"Password",enter:"Sign in",forgot:"Forgot or set your password",newpass:"New password (8 characters or more)",save:"Save password",out:"Sign out",hello:"Welcome",sent:"If the email is registered, a message is on its way. Check spam too.",saved:"Password saved. Sign in with it now.",need:"Enter your email first.",bad:"The request failed. Check your details and try again.",lang:"العربية"}};
 const $=id=>document.getElementById(id);
 let lang="ar",user=null,key="",session="";
 const ADMIN="https://br-royal-frog-bhxwghur-admin.compute.c-10.eu-central-1.aws.neon.tech/";
@@ -119,6 +119,24 @@ async function manage(){
     return row}));
   const g=$("gradesel").value;$("gradesel").replaceChildren(...d.grades.map(x=>new Option(x,x)));if(g)$("gradesel").value=g;
 }
+const SCH=()=>ADMIN.replace("-admin.","-schools.");
+async function scall(body){const r=await fetch(SCH(),{method:body?"POST":"GET",headers:{Authorization:"Bearer "+session,...(body&&{"Content-Type":"application/json"})},body:body&&JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json()}
+const act=body=>run(async()=>{await scall(body);await load()});
+async function sch(){
+  const d=await scall(),L=()=>T[lang];
+  $("schools").replaceChildren(...d.schools.map(x=>{
+    const li=document.createElement("li"),link=location.origin+"/?s="+x.slug,st=!x.active?L().off:x.expired?L().expired:x.is_trial?L().trial:L().paid;
+    const b=(t,fn)=>{const e=document.createElement("button");e.type="button";e.textContent=t;e.style.cssText="width:auto;margin:0 4px;padding:3px 10px";e.onclick=()=>run(fn);return e};
+    const url=document.createElement("div");url.textContent=link;url.dir="ltr";url.style.cssText="font-size:.85em;word-break:break-all";
+    li.append(x.name+" - "+st+(x.contract_end?" ("+String(x.contract_end).slice(0,10)+")":"")+" ",
+      b(L().copy,async()=>{await navigator.clipboard.writeText(link)}),
+      b(x.active?L().turnoff:L().turnon,async()=>{await scall({action:"toggle",id:x.id,on:!x.active});await load()}),
+      b(L().extend,async()=>{const e=prompt(L().enddate,String(x.contract_end||"").slice(0,10));if(e){await scall({action:"extend",id:x.id,end:e});await load()}}),
+      b(L().newlink,async()=>{if(confirm(L().sure2)){await scall({action:"newlink",id:x.id});await load()}}),
+      b(L().rename,async()=>{const n=prompt(L().newname,x.name);if(n&&n.trim()){await scall({action:"rename",id:x.id,name:n.trim()});await load()}}),
+      b(L().del,async()=>{if(prompt(L().typename)===x.name){await scall({action:"delete",id:x.id});await load()}}),url);
+    return li}));
+}
 let role="",tab="staff";
 function setTabs(){document.querySelectorAll("[data-tab]").forEach(p=>p.hidden=role==="school_admin"?p.dataset.tab!==tab:!(role==="teacher"&&p.dataset.tab==="classes"));
   document.querySelectorAll("#tabbar button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===tab)))}
@@ -127,7 +145,7 @@ async function load(body){
   if(!r.ok)throw new Error(r.status);
   const d=await r.json();if(d.role==="school_admin")manage();const el=(tag,text,value)=>{const e=document.createElement(tag);e.textContent=text;if(value)e.value=value;return e};
   document.querySelectorAll("[data-r]").forEach(e=>e.hidden=!e.dataset.r.split(" ").includes(d.role));
-  role=d.role;setTabs();
+  role=d.role;setTabs();if(d.role==="system_admin")sch();
   for(const k of ["schools","teachers","classes"])$(k).replaceChildren(...d[k].map(x=>el("li",x.name+(x.grade?" - "+x.grade:""))));
   for(const [n,k] of [["school","schools"],["teacher","teachers"]])document.querySelector(`select[name=${n}]`).replaceChildren(...d[k].map(x=>el("option",x.name,x.id)));
 }
@@ -148,12 +166,17 @@ function show(id){["login","reset","home"].forEach(v=>$(v).hidden=v!==id);
   const inside=id==="home";document.querySelector("main").classList.toggle("wide",inside);
   document.querySelector("h1").dataset.t=inside?"dash":"title";paint()}
 async function run(fn){say("");try{await fn()}catch(e){if(e.message==="inuse")return say("inuse");say("bad");$("msg").textContent+=" ["+e.message+"]"}}
+let SLUG=new URLSearchParams(location.search).get("s")||"";
+try{if(SLUG)localStorage.setItem("slug",SLUG);else SLUG=localStorage.getItem("slug")||""}catch{}
 const token=new URLSearchParams(location.search).get("token");
 if(token)show("reset");
 $("lang").onclick=()=>{lang=lang==="ar"?"en":"ar";paint()};
 $("login").onsubmit=e=>{e.preventDefault();run(async()=>{
   const d=await api("/sign-in/email",{email:$("email").value,password:$("pass").value});
   user=d.user;session=d.token;sessionStorage.setItem("t",session);
+  const w=await fetch(SCH()+"?who=1",{headers:{Authorization:"Bearer "+session}}).then(x=>x.json()).catch(()=>({}));
+  if(w.role!=="system_admin"&&(!SLUG||w.slug!==SLUG||!w.ok)){const why=w.error==="unauthorized"?"offmsg":(!SLUG||w.slug!==SLUG)?"wrong":"offmsg";
+    await api("/sign-out",{}).catch(()=>{});session="";user=null;sessionStorage.removeItem("t");return say(why)}
   $("pass").value="";show("home");paint();
   await load();
 })};
@@ -171,6 +194,7 @@ document.querySelectorAll("[data-a]").forEach(f=>{f.onsubmit=e=>{e.preventDefaul
 })}});
 document.querySelectorAll("[data-r],[data-tab]").forEach(e=>e.hidden=true);
 document.querySelectorAll("#tabbar button").forEach(b=>b.onclick=()=>{tab=b.dataset.k;setTabs()});
+$("schoolform").onsubmit=e=>{e.preventDefault();act({action:"create",...Object.fromEntries(new FormData(e.target))});e.target.reset();say("done")};
 $("subjform").onsubmit=e=>{e.preventDefault();run(async()=>{await staffs({action:"subject",...Object.fromEntries(new FormData(e.target))});e.target.reset();say("done")})};
 $("staffform").onsubmit=e=>{e.preventDefault();run(async()=>{await staffs(Object.fromEntries(new FormData(e.target)));e.target.reset();say("done")})};
 paint();
