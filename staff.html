@@ -1,4 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إتقان - اختبارات مدرستي</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <style>:root{color-scheme:light dark;--line:#8886}body{font-family:"Segoe UI",Tahoma,sans-serif;max-width:780px;margin:auto;padding:16px}
 input,select,textarea,button{font:inherit;padding:9px;margin:4px 0;box-sizing:border-box}.w{width:100%}
 .sec{border:1px solid var(--line);border-top:8px solid #0f6e75;border-radius:8px;padding:14px;margin:18px 0}
@@ -15,6 +16,7 @@ input,select,textarea,button{font:inherit;padding:9px;margin:4px 0;box-sizing:bo
 <select id="cls"></select><select id="subject"></select></div></div>
 <fieldset><legend>إعدادات الورقة (اسأل المعلم)</legend><label>طريقة التصحيح <select id="grading"><option value="auto">تلقائي</option><option value="manual">يصححه المعلم بنفسه</option></select></label> <label><input type="checkbox" id="show"> يرى الطالب درجته بعد التسليم</label></fieldset>
 <p class="tot">المجموع الكلي: <span id="grand">0</span> درجة</p>
+<div><label>إدراج معادلة في الخانة المحددة: <select id="tpl"><option value="">اختر قالباً</option><option value="$\frac{a}{b}$">كسر</option><option value="$\sqrt{x}$">جذر تربيعي</option><option value="$x^{2}$">أس</option><option value="$x_{1}$">دليل سفلي</option><option value="$F = m a$">قانون فيزيائي</option><option value="$\mathrm{m/s^2}$">وحدة فيزيائية</option><option value="$\ce{2H2 + O2 -> 2H2O}$">معادلة كيميائية</option><option value="$\ce{SO4^2-}$">أيون</option></select></label> <small>اكتب المعادلات بين علامتي $ مثل: $x^{2}+1$</small></div>
 <div id="cards"></div>
 <div class="row"><button id="addsec">+ فاصل جديد (قسم)</button><button id="save">حفظ</button></div>
 <label>كلمات إضافية لأسئلة الفراغ (اختياري، افصل بينها بفاصلة) <input id="extra" class="w"></label>
@@ -23,11 +25,16 @@ input,select,textarea,button{font:inherit;padding:9px;margin:4px 0;box-sizing:bo
 <label>اسم المدرسة <input id="school" value="مدرسة تجريبية"></label> <label>الزمن <input id="time" value="45 دقيقة"></label> <label>الشعار <input id="logo" type="file" accept="image/png,image/jpeg"></label>
 <button id="view">معاينة</button><button id="print">طباعة</button></details>
 <div id="paper" class="paper" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/mhchem.min.js"></script>
 <script>
 const API="https://br-royal-frog-bhxwghur-staff.compute.c-10.eu-central-1.aws.neon.tech/",$=id=>document.getElementById(id);
 const el=(tag,text,...kids)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;e.append(...kids);return e};
 const inp=(ph,val,cls)=>{const i=el("input");i.type="text";i.placeholder=ph||"";i.value=val||"";i.dir="auto";if(cls)i.className=cls;return i};
 const btn=(t,fn)=>{const b=el("button",t);b.type="button";b.onclick=fn;return b};
+const math=e=>{if(window.renderMathInElement)renderMathInElement(e,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})};
+function pic(file){return new Promise((ok,no)=>{if(!file)return;const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,900/im.width),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);const d=c.toDataURL("image/jpeg",0.8);d.length>400000?no(new Error("الصورة كبيرة، اختر صورة أصغر")):ok(d)};im.onerror=()=>no(new Error("تعذّر قراءة الصورة"));im.src=u})}
 const TYPES={multiple_choice:"اختيار من متعدد",true_false:"صح أو خطأ",fill_blank:"أكمل (يكتب الطالب)"};
 const NAMES={true_false:"صح أم خطأ",multiple_choice:"اختر الإجابة الصحيحة",fill_blank:"املأ الفراغ بالكلمة المناسبة"};
 let uid=0,data={classes:[],subjects:[]};
@@ -36,6 +43,9 @@ function qCard(item,defType){
   const id=++uid,c=el("div");c.className="card";
   const type=typeSelect(item?.type||defType),text=inp("نص السؤال",item?.content.text,"w"),body=el("div");
   const pts=el("input");pts.type="number";pts.min=0;pts.step="0.5";pts.className="pts";pts.value=item?.points??item?.content?.points??1;
+  const prev=el("div"),upd=()=>{const v=text.value.includes("$")?text.value:"";prev.textContent=v;if(v)math(prev)};text.oninput=upd;upd();
+  const imgBox=el("div"),setImg=d=>{c._img=d;imgBox.replaceChildren();if(d){const im=el("img");im.src=d;im.style.maxWidth="160px";imgBox.append(im,btn("إزالة الصورة",()=>setImg("")))}};
+  const file=el("input");file.type="file";file.accept="image/*";file.onchange=()=>pic(file.files[0]).then(setImg).catch(e=>{$("msg").textContent=e.message});setImg(item?.content?.image||"");
   const same=t=>item&&item.type===t;
   const build=t=>{body.replaceChildren();
     if(t==="true_false"){for(const [v,l] of [["true","✓ صح"],["false","✗ خطأ"]]){const r=el("input");r.type="radio";r.name="k"+id;r.value=v;r.checked=same(t)&&item.key.correct===v;body.append(el("label","",r," "+l)," ")}}
@@ -46,11 +56,11 @@ function qCard(item,defType){
       const src=same(t)?item.content.options:["","",""];src.forEach((v,i)=>add(v,same(t)&&(item.key.idx!==undefined?item.key.idx===i:v===item.key.correct)));
       body.append(list,btn("+ خيار",()=>add("",false)),el("small"," اختر الدائرة بجانب الإجابة الصحيحة"))}};
   type.onchange=()=>build(type.value);build(type.value);
-  c.append(el("div","",type,el("label"," الدرجة: ",pts)),text,body,el("div","",btn("نسخ",()=>c.after(qCard(snap(c)))),btn("حذف",()=>{c.remove();totals()})));
+  c.append(el("div","",type,el("label"," الدرجة: ",pts)),text,prev,el("div","",el("label","صورة (اختياري): ",file),imgBox),body,el("div","",btn("نسخ",()=>c.after(qCard(snap(c)))),btn("حذف",()=>{c.remove();totals()})));
   c._t=type;c._x=text;c._b=body;c._p=pts;return c;
 }
 function snap(c){
-  const type=c._t.value,item={type,content:{text:c._x.value},key:{},points:c._p.value};
+  const type=c._t.value,item={type,content:{text:c._x.value,image:c._img||""},key:{},points:c._p.value};
   if(type==="true_false"){item.key.correct=c._b.querySelector("input:checked")?.value||""}
   if(type==="fill_blank"){item.key.correct=c._b.querySelector("[data-k]").value;item.key.alt=[...c._b.querySelectorAll("[data-alts] input")].map(x=>x.value)}
   if(type==="multiple_choice"){const os=[...c._b.querySelectorAll(".opt")];item.content.options=os.map(o=>o.querySelector("[type=text]").value);item.key.idx=os.findIndex(o=>o.querySelector("[type=radio]").checked);item.key.correct=item.content.options[item.key.idx]||""}
@@ -64,13 +74,16 @@ function secEl(sec){
 }
 function totals(){let g=0;for(const s of $("cards").children){let t=0;for(const c of s._qs.children)t+=Number(c._p.value)||0;s._to.textContent=t;g+=t}$("grand").textContent=g}
 $("cards").addEventListener("input",totals);
+let last=null;$("cards").addEventListener("focusin",e=>{if(e.target.type==="text")last=e.target});
+$("tpl").onchange=()=>{const v=$("tpl").value;$("tpl").value="";if(!v)return;if(!last||!last.isConnected){$("msg").textContent="اضغط داخل خانة نص السؤال أو الخيار أولاً";return}const a=last.selectionStart??last.value.length,b=last.selectionEnd??a;last.value=last.value.slice(0,a)+v+last.value.slice(b);last.focus();last.dispatchEvent(new Event("input",{bubbles:true}))};
+
 function collect(){
   const items=[];let n=0;
   [...$("cards").children].forEach((s,i)=>{const sec={i,title:s._ti.value.trim(),desc:s._de.value.trim()};
     for(const c of s._qs.children){n++;const q=snap(c),bad=m=>{throw new Error("السؤال "+n+": "+m)};
       if(!q.content.text.trim())bad("اكتب نص السؤال");
       const p=Number(q.points);if(!(p>=0))bad("الدرجة غير صحيحة");
-      const content={text:q.content.text.trim(),section:sec,points:p},key={};
+      const content={text:q.content.text.trim(),section:sec,points:p},key={};if(q.content.image)content.image=q.content.image;
       if(q.type==="true_false"){if(!q.key.correct)bad("حدّد الصح أم الخطأ");key.correct=q.key.correct}
       if(q.type==="fill_blank"){if(!q.key.correct.trim())bad("اكتب الإجابة");key.correct=q.key.correct.trim();const alt=q.key.alt.map(x=>x.trim()).filter(Boolean);if(alt.length)key.alt=alt;content.word_bank=[]}
       if(q.type==="multiple_choice"){const o=q.content.options.map((v,k)=>({v:v.trim(),ok:k===q.key.idx})).filter(x=>x.v);
@@ -119,12 +132,12 @@ $("view").onclick=()=>run(async()=>{
     parts.push(el("h3",(g.sec.title||NAMES[g.items[0].type])+" ("+sum+" درجات)"));if(g.sec.desc)parts.push(el("p",g.sec.desc));
     const fb=g.items.find(x=>x.type==="fill_blank");if(fb)parts.push(el("p","("+fb.content.word_bank.join(" – ")+")"));
     const list=el("ol");
-    for(const x of g.items){num++;const li=el("li",x.content.text+" ["+x.points+"]");
+    for(const x of g.items){num++;const li=el("li",x.content.text+" ["+x.points+"]");if(x.content.image){const im=el("img");im.src=x.content.image;im.style.cssText="max-width:100%;display:block";li.append(im)}
       if(x.type==="fill_blank")li.append(el("div","الإجابة: ",inp()));
       else{const box=el("div");for(const o of x.content.options||["✓","✗"]){const r=el("input");r.type="radio";r.name="p"+num;box.append(el("label","",r," "+o)," ")}li.append(box)}
       list.append(li)}
     parts.push(list)}
-  $("paper").replaceChildren(...parts);$("paper").hidden=false;$("paper").scrollIntoView();
+  $("paper").replaceChildren(...parts);math($("paper"));$("paper").hidden=false;$("paper").scrollIntoView();
 });
 $("print").onclick=()=>window.print();
 run(()=>call(""));

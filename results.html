@@ -1,6 +1,11 @@
-<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إتقان</title><style>:root{color-scheme:light dark}body{font-family:"Segoe UI",Tahoma,sans-serif;max-width:700px;margin:auto;padding:16px}input,select,button{font:inherit;padding:10px;margin:5px 0;max-width:100%}.w{display:block;width:100%;box-sizing:border-box}li{margin:14px 0}label{display:inline-block;margin:6px 0 6px 16px}#msg{color:#c0392b}</style><a href="/class.html">فصولي</a> | <a href="/report.html">تقرير النتائج</a><h1>التصحيح</h1><ul id="subs"></ul><section id="one"></section><h2>طلابي</h2><ul id="students"></ul><p id="msg" role="status"></p>
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إتقان</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"><style>:root{color-scheme:light dark}body{font-family:"Segoe UI",Tahoma,sans-serif;max-width:700px;margin:auto;padding:16px}input,select,button{font:inherit;padding:10px;margin:5px 0;max-width:100%}.w{display:block;width:100%;box-sizing:border-box}li{margin:14px 0}label{display:inline-block;margin:6px 0 6px 16px}#msg{color:#c0392b}</style><a href="/class.html">فصولي</a> | <a href="/report.html">تقرير النتائج</a><h1>التصحيح</h1><ul id="subs"></ul><section id="one"></section><h2>طلابي</h2><ul id="students"></ul><p id="msg" role="status"></p>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/mhchem.min.js"></script>
 <script>
 const API="https://br-royal-frog-bhxwghur-grade.compute.c-10.eu-central-1.aws.neon.tech/",$=id=>document.getElementById(id);
+const math=e=>{if(window.renderMathInElement)renderMathInElement(e,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})};
 const el=(tag,text,...kids)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;e.append(...kids);return e};
 const btn=(text,fn)=>{const b=el("button",text);b.onclick=()=>run(fn);return b};
 async function call(path,body){const r=await fetch(API+path,{method:body?"POST":"GET",headers:{Authorization:"Bearer "+sessionStorage.getItem("t"),...(body&&{"Content-Type":"application/json"})},body:body&&JSON.stringify(body)});
@@ -8,6 +13,7 @@ async function call(path,body){const r=await fetch(API+path,{method:body?"POST":
 const run=fn=>{$("msg").textContent="";return fn().catch(e=>$("msg").textContent=e.message)};
 const say=v=>v==="true"?"✓":v==="false"?"✗":v||"(بلا إجابة)";
 function show(s,answers){
+  setTimeout(()=>math($("one")),0);
   $("one").replaceChildren(el("h2",s.student+" — "+s.title),el("ol",null,...answers.map(a=>{
     const i=el("input");i.type="number";i.min=0;i.max=a.points;i.step="0.5";i.value=a.score??"";i.style.width="6em";
     return el("li",a.text,el("div","إجابة الطالب: "+say(a.response)),el("div","الإجابة النموذجية: "+say(a.correct)),el("span","الدرجة من "+Number(a.points)+": "),i,
