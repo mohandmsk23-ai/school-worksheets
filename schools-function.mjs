@@ -27,7 +27,14 @@ else if(A==='extend')await q('update schools set contract_end=$2::date,is_trial=
 else if(A==='toggle')await q('update schools set active=$2 where id=$1',[b.id,!!b.on])
 else if(A==='newlink')await q(`update schools set slug=substr(md5(random()::text||clock_timestamp()::text),1,8) where id=$1`,[b.id])
 else if(A==='delete'){for(const d of DEL)await q(d,[b.id])}
+else if(A==='mgredit'){const e=b.email?.trim().toLowerCase();if(!b.name?.trim()||!e?.includes('@'))throw 0
+const [m]=await q(`select auth_user_id from profiles where id=$1 and (role='school_admin' or suspended_role='school_admin')`,[b.id]);if(!m)throw 0
+try{await q(`update neon_auth."user" set email=$2 where id::text=$1`,[m.auth_user_id,e])}catch{return res({error:'email'},409)}
+await q('update profiles set full_name=$2 where id=$1',[b.id,b.name.trim()])}
+else if(A==='mgrdel'){const [m]=await q(`select auth_user_id from profiles where id=$1 and (role='school_admin' or suspended_role='school_admin')`,[b.id]);if(!m)throw 0
+await q('delete from profiles where id=$1',[b.id])
+try{await q(`delete from neon_auth."user" where id::text=$1`,[m.auth_user_id])}catch{}}
 else throw 0
 await sync()}
-return res({schools:await q(`select id,name_ar as name,active,is_trial,contract_end,slug,(contract_end<current_date) as expired from schools order by created_at`)})
+return res({managers:await q(`select p.id,p.full_name as name,u.email,s.name_ar as school from profiles p join schools s on s.id=p.school_id left join neon_auth."user" u on u.id::text=p.auth_user_id where p.role='school_admin' or p.suspended_role='school_admin' order by s.created_at,p.created_at`),schools:await q(`select id,name_ar as name,active,is_trial,contract_end,slug,(contract_end<current_date) as expired from schools order by created_at`)})
 }catch{return res({error:'failed'},400)}}}
