@@ -18,6 +18,7 @@ input{border:1px solid var(--line);background:transparent;color:inherit;directio
 button{margin-top:16px;border:0;background:var(--accent);color:var(--card);cursor:pointer}
 button.link{background:none;color:var(--accent);margin-top:8px}
 [hidden]{display:none}
+#tabbar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}#tabbar button{flex:1;min-width:110px;margin:0;background:transparent;color:var(--ink);border:1px solid var(--line)}#tabbar button[aria-pressed=true]{background:var(--accent);color:var(--card)}
 h1{text-align:center}
 main.wide{max-width:760px;align-self:start}
 main.wide h1{text-align:start}
@@ -46,13 +47,22 @@ main.wide h1{text-align:start}
         <form data-a="school"><label data-t="sname"></label><input name="name" required dir="auto"><label data-t="start"></label><input name="start" type="date"><label data-t="end"></label><input name="end" type="date"><button data-t="addbtn"></button></form>
         <form data-a="manager"><h2 data-t="mgr"></h2><label data-t="school"></label><select name="school" required></select><label data-t="pname"></label><input name="name" required dir="auto"><label data-t="email"></label><input name="email" type="email" required><button data-t="add"></button></form>
       </div>
-      <form data-r="school_admin" id="staffform"><h2 data-t="staffh"></h2><ul id="staffs"></ul><label data-t="pname"></label><input name="name" required dir="auto"><label data-t="email"></label><input name="email" type="email" required><button data-t="add"></button></form>
-      <form data-r="school_admin" id="subjform"><h2 data-t="subjh"></h2><ul id="subjs"></ul><label data-t="grade"></label><select name="grade" id="gradesel" required></select><label data-t="subjname"></label><input name="name" required dir="auto"><button data-t="add"></button></form>
-      <form data-r="school_admin" data-a="teacher"><h2 data-t="teachers"></h2><ul id="teachers"></ul><label data-t="pname"></label><input name="name" required dir="auto"><label data-t="email"></label><input name="email" type="email" required><button data-t="add"></button></form>
+      <nav id="tabbar" data-r="school_admin"><button type="button" data-k="staff" data-t="staffh"></button><button type="button" data-k="subj" data-t="subjh"></button><button type="button" data-k="teachers" data-t="teachers"></button><button type="button" data-k="classes" data-t="classes"></button></nav>
       <p data-r="staff"><a href="/staff.html">اختباراتي</a></p>
       <p data-r="teacher"><a href="/class.html">طلابي والاختبارات</a></p>
+      <section data-tab="staff">
+      <form data-r="school_admin" id="staffform"><h2 data-t="staffh"></h2><ul id="staffs"></ul><label data-t="pname"></label><input name="name" required dir="auto"><label data-t="email"></label><input name="email" type="email" required><button data-t="add"></button></form>
+      </section>
+      <section data-tab="subj">
+      <form data-r="school_admin" id="subjform"><h2 data-t="subjh"></h2><ul id="subjs"></ul><label data-t="grade"></label><select name="grade" id="gradesel" required></select><label data-t="subjname"></label><input name="name" required dir="auto"><button data-t="add"></button></form>
+      </section>
+      <section data-tab="teachers">
+      <form data-r="school_admin" data-a="teacher"><h2 data-t="teachers"></h2><ul id="teachers"></ul><label data-t="pname"></label><input name="name" required dir="auto"><label data-t="email"></label><input name="email" type="email" required><button data-t="add"></button></form>
+      </section>
+      <section data-tab="classes">
       <div data-r="school_admin teacher"><h2 data-t="classes"></h2><ul id="classes"></ul></div>
       <form data-r="school_admin" data-a="class"><label data-t="cname"></label><input name="name" required dir="auto"><label data-t="grade"></label><input name="grade" required dir="auto"><label data-t="teacher"></label><select name="teacher"></select><button data-t="add"></button></form>
+      </section>
     </div>
     <button id="out" data-t="out"></button>
   </section>
@@ -74,11 +84,15 @@ async function staffs(body){
   $("subjs").replaceChildren(...d.subjects.map(x=>li(x.grade+": "+x.name)));
   const g=$("gradesel").value;$("gradesel").replaceChildren(...d.grades.map(x=>new Option(x,x)));if(g)$("gradesel").value=g;
 }
+let role="",tab="staff";
+function setTabs(){document.querySelectorAll("[data-tab]").forEach(p=>p.hidden=role==="school_admin"?p.dataset.tab!==tab:!(role==="teacher"&&p.dataset.tab==="classes"));
+  document.querySelectorAll("#tabbar button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===tab)))}
 async function load(body){
   const r=await fetch(ADMIN,{method:body?"POST":"GET",headers:{Authorization:"Bearer "+session,...(body&&{"Content-Type":"application/json"})},body:body&&JSON.stringify(body)});
   if(!r.ok)throw new Error(r.status);
   const d=await r.json();if(d.role==="school_admin")staffs();const el=(tag,text,value)=>{const e=document.createElement(tag);e.textContent=text;if(value)e.value=value;return e};
   document.querySelectorAll("[data-r]").forEach(e=>e.hidden=!e.dataset.r.split(" ").includes(d.role));
+  role=d.role;setTabs();
   for(const k of ["schools","teachers","classes"])$(k).replaceChildren(...d[k].map(x=>el("li",x.name+(x.grade?" - "+x.grade:""))));
   for(const [n,k] of [["school","schools"],["teacher","teachers"]])document.querySelector(`select[name=${n}]`).replaceChildren(...d[k].map(x=>el("option",x.name,x.id)));
 }
@@ -116,11 +130,12 @@ $("reset").onsubmit=e=>{e.preventDefault();run(async()=>{
   await api("/reset-password",{newPassword:$("newpass").value,token});
   history.replaceState(null,"","/");show("login");say("saved");
 })};
-$("out").onclick=()=>run(async()=>{await api("/sign-out",{});user=null;session="";sessionStorage.removeItem("t");document.querySelectorAll("#admin ul,#admin select").forEach(e=>e.replaceChildren());document.querySelectorAll("[data-r]").forEach(e=>e.hidden=true);show("login")});
+$("out").onclick=()=>run(async()=>{await api("/sign-out",{});user=null;session="";sessionStorage.removeItem("t");document.querySelectorAll("#admin ul,#admin select").forEach(e=>e.replaceChildren());document.querySelectorAll("[data-r],[data-tab]").forEach(e=>e.hidden=true);show("login")});
 document.querySelectorAll("[data-a]").forEach(f=>{f.onsubmit=e=>{e.preventDefault();run(async()=>{
   await load({action:f.dataset.a,...Object.fromEntries(new FormData(f))});f.reset();say("done");
 })}});
-document.querySelectorAll("[data-r]").forEach(e=>e.hidden=true);
+document.querySelectorAll("[data-r],[data-tab]").forEach(e=>e.hidden=true);
+document.querySelectorAll("#tabbar button").forEach(b=>b.onclick=()=>{tab=b.dataset.k;setTabs()});
 $("subjform").onsubmit=e=>{e.preventDefault();run(async()=>{await staffs({action:"subject",...Object.fromEntries(new FormData(e.target))});e.target.reset();say("done")})};
 $("staffform").onsubmit=e=>{e.preventDefault();run(async()=>{await staffs(Object.fromEntries(new FormData(e.target)));e.target.reset();say("done")})};
 paint();
