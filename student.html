@@ -24,8 +24,11 @@ $("enter").onsubmit=e=>{e.preventDefault();run(async()=>{code=$("code").value;co
       else{const box=el("div");for(const o of x.content.options||["✓","✗"]){const i=el("input");i.type="radio";i.name=x.id;i.value=x.type==="true_false"?String(o==="✓"):o;box.append(el("label","",i," "+o))}li.append(box)}
       list.append(li)}
     parts.push(list)}
-  parts.push(el("button","تسليم"));$("exam").replaceChildren(...parts);math($("exam"));$("enter").hidden=true;$("exam").hidden=false})};
-let sure=false;
+  parts.push(el("button","تسليم"));$("exam").replaceChildren(...parts);math($("exam"));
+  KEY="ans:"+token+":"+code;
+  try{const sv=JSON.parse(localStorage.getItem(KEY)||"{}");for(const [n,v] of Object.entries(sv))$("exam").querySelectorAll('[name="'+n+'"]').forEach(e=>{if(e.type==="radio")e.checked=e.value===v;else e.value=v});if(Object.keys(sv).length)$("msg").textContent="استُرجعت إجاباتك المحفوظة على هذا الجهاز."}catch{}
+  $("exam").oninput=$("exam").onchange=()=>{try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(new FormData($("exam")))))}catch{}};$("enter").hidden=true;$("exam").hidden=false})};
+let sure=false,KEY="";
 $("exam").onsubmit=e=>{e.preventDefault();const b=e.target.querySelector("button");if(!sure){sure=true;b.textContent="اضغط مرة أخرى لتأكيد التسليم";return}
-  run(async()=>{await call({token,code,answers:Object.fromEntries(new FormData(e.target))});done(r)})};
+  run(async()=>{try{const r=await call({token,code,answers:Object.fromEntries(new FormData(e.target))});try{localStorage.removeItem(KEY)}catch{}done(r)}catch(x){sure=false;b.textContent="تسليم";throw new Error("تعذّر التسليم. لا تُغلق الصفحة، تحقق من الإنترنت ثم اضغط تسليم مرة أخرى. إجاباتك محفوظة على جهازك.")}})};
 </script>

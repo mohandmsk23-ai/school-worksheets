@@ -1,0 +1,21 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إتقان - طلابي</title>
+<style>:root{color-scheme:light dark}body{font-family:"Segoe UI",Tahoma,sans-serif;max-width:760px;margin:auto;padding:16px}button,select{font:inherit;padding:4px 10px;margin:2px}li{margin:10px 0}#msg{color:#c0392b}</style>
+<a href="/">لوحة التحكم</a> | <a href="/class.html">فصولي</a> | <a href="/results.html">التصحيح</a><h1>طلابي</h1><div id="out"></div><p id="msg" role="status"></p>
+<script>
+const API="https://br-royal-frog-bhxwghur-pupils.compute.c-10.eu-central-1.aws.neon.tech/",$=id=>document.getElementById(id);
+const el=(tag,text,...kids)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;e.append(...kids);return e};
+const btn=(t,fn)=>{const b=el("button",t);b.type="button";b.onclick=()=>run(fn);return b};
+async function call(body){const r=await fetch(API,{method:body?"POST":"GET",headers:{Authorization:"Bearer "+sessionStorage.getItem("t"),...(body&&{"Content-Type":"application/json"})},body:body&&JSON.stringify(body)});
+  if(!r.ok)throw new Error(r.status===401?"ادخل من لوحة التحكم بحساب المعلم":"تعذّر تنفيذ الطلب ["+r.status+"]");return r.json()}
+const run=fn=>{$("msg").textContent="";return fn().catch(e=>$("msg").textContent=e.message)};
+async function show(body){const d=await call(body);if(d.code)prompt("الرمز الجديد (انسخه الآن):",d.code);
+  const by={};for(const s of d.students)(by[s.class]=by[s.class]||[]).push(s);
+  $("out").replaceChildren(...d.classes.map(c=>el("section","",el("h2",c.name+" ("+(by[c.name]||[]).length+")"),el("ul","",...(by[c.name]||[]).map(s=>{
+    const mv=el("select");mv.append(new Option("نقل إلى...",""),...d.classes.filter(x=>x.id!==s.class_id).map(x=>new Option(x.name,x.id)));
+    mv.onchange=()=>{if(mv.value)run(()=>show({action:"move",id:s.id,class:mv.value}))};
+    return el("li",s.name+" ",btn("تعديل الاسم",async()=>{const n=prompt("الاسم الجديد",s.name);if(n&&n.trim())await show({action:"rename",id:s.id,name:n.trim()})}),mv,
+      btn("رمز جديد",()=>show({action:"code",id:s.id})),
+      btn("حذف",async()=>{if(confirm("حذف الطالب "+s.name+" وكل تسليماته نهائياً؟"))await show({action:"remove",id:s.id})}))})))));
+}
+run(()=>show());
+</script>
