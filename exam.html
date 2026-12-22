@@ -12,7 +12,7 @@ input,select,textarea,button{font:inherit;padding:9px;margin:4px 0;box-sizing:bo
 <select id="pick" class="w"></select>
 <div id="meta"><input id="title" class="w" placeholder="عنوان الاختبار">
 <div class="row"><select id="kind"><option value="quiz">اختبار قصير</option><option value="exam">اختبار</option></select>
-<select id="stage"><option value="primary">الابتدائية</option><option value="intermediate">المتوسطة</option><option value="secondary">الثانوية</option></select>
+<select id="stage" hidden><option value="primary">الابتدائية</option><option value="intermediate">المتوسطة</option><option value="secondary">الثانوية</option></select>
 <select id="cls"></select><select id="subject"></select></div></div>
 <fieldset><legend>إعدادات الورقة (اسأل المعلم)</legend><label>طريقة التصحيح <select id="grading"><option value="auto">تلقائي</option><option value="manual">يصححه المعلم بنفسه</option></select></label> <label><input type="checkbox" id="show"> يرى الطالب درجته بعد التسليم</label></fieldset>
 <p class="tot">المجموع الكلي: <span id="grand">0</span> درجة</p>
@@ -100,7 +100,7 @@ function load(items){
     g.items.forEach(x=>s._qs.append(qCard(x,g.type)));if(!g.items.length)s._qs.append(qCard(undefined,g.type));return s}));
   totals();
 }
-function setSubjects(){const g=data.classes.find(c=>c.id===$("cls").value)?.grade;$("subject").replaceChildren(...data.subjects.filter(s=>s.grade===g).map(s=>new Option(s.name,s.name)))}
+function setSubjects(){const g=data.classes.find(c=>c.id===$("cls").value)?.grade;if(g)$("stage").value=/الابتدائي/.test(g)?"primary":/المتوسط/.test(g)?"intermediate":/الثانوي/.test(g)?"secondary":$("stage").value;$("subject").replaceChildren(...data.subjects.filter(s=>s.grade===g).map(s=>new Option(s.name,s.name)))}
 async function call(id,body){
   const r=await fetch(API+(id?"?id="+id:""),{method:body?"POST":"GET",headers:{Authorization:"Bearer "+sessionStorage.getItem("t"),...(body&&{"Content-Type":"application/json"})},body:body&&JSON.stringify(body)});
   if(r.status===401)throw new Error("ادخل من لوحة التحكم أولاً");
