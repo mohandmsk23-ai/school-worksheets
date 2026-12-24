@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>إتقان</title>
 <style>
-:root{--bg:#eaf2f4;--card:#fff;--ink:#14343b;--accent:#0f6e75;--line:#c5d8dc;--mark:#c0392b}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f2328;--card:#173238;--ink:#e6f1f2;--accent:#4db6bd;--line:#2f5159;--mark:#ff8a7a}}
+:root{--bg:#eaf2f4;--card:#fff;--ink:#14343b;--accent:#0f6e75;--tab:#0f6e75;--line:#c5d8dc;--mark:#c0392b}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f2328;--card:#173238;--ink:#e6f1f2;--accent:#4db6bd;--tab:#4db6bd;--line:#2f5159;--mark:#ff8a7a}}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,sans-serif}
 main{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-inline-start:6px solid var(--mark);border-radius:8px;padding:28px}
@@ -15,22 +15,25 @@ label{display:block;margin:12px 0 4px}
 input,select,button{width:100%;font:inherit;padding:11px;border-radius:6px}
 select{border:1px solid var(--line);background:var(--card);color:inherit}
 input{border:1px solid var(--line);background:transparent;color:inherit;direction:ltr}
-button{margin-top:16px;border:0;background:var(--accent);color:var(--card);cursor:pointer}
+button{margin-top:16px;border:0;background:var(--accent);color:var(--btn-ink,var(--card));cursor:pointer}
 button.link{background:none;color:var(--accent);margin-top:8px}
-#brandlogo{display:block;margin:0 auto 12px;max-height:96px;max-width:220px;object-fit:contain}
+#brandlogo{display:block;margin:0 auto 10px;max-height:120px;max-width:100%;object-fit:contain}
 [hidden],nav[hidden],section[hidden]{display:none!important}
-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}nav button{flex:1;min-width:110px;margin:0;background:transparent;color:var(--ink);border:1px solid var(--line)}nav button[aria-pressed=true]{background:var(--accent);color:var(--card)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}nav button{flex:1;min-width:110px;margin:0;background:transparent;color:var(--ink);border:1px solid var(--line)}nav button[aria-pressed=true]{background:var(--tab);color:var(--tab-ink,var(--card))}
 h1{text-align:center}
 main.wide{max-width:760px;align-self:start}
 main.wide h1{text-align:start}
-#msg{min-height:1.5em;color:var(--mark)}
+#msg{min-height:1.5em;color:#c0392b}
+#schname{text-align:center;font-weight:bold;margin:0 0 14px}
+.note{padding:8px 10px;margin:0 0 10px;border:1px dashed var(--line);border-radius:6px;font-size:.92em}
 </style>
 </head>
 <body>
 <main>
-  <img id="brandlogo" alt="" hidden>
   <button class="link" id="lang">English</button>
   <h1 data-t="title"></h1>
+  <img id="brandlogo" alt="" hidden>
+  <p id="schname" hidden></p>
   <form id="login">
     <label for="email" data-t="email"></label><input id="email" type="email" required autocomplete="username">
     <label for="pass" data-t="pass"></label><input id="pass" type="password" required autocomplete="current-password">
@@ -47,10 +50,10 @@ main.wide h1{text-align:start}
       <div data-r="system_admin"><nav data-r="system_admin"><button type="button" data-k="sschools" data-t="schools"></button><button type="button" data-k="snew" data-t="newschool"></button><button type="button" data-k="smgr" data-t="mgr"></button><button type="button" data-k="sfix" data-t="fix"></button></nav>
         <section data-tab="sschools"><h3 data-t="reqh"></h3><ul id="reqs"></ul><ul id="schools"></ul><div id="schdetail"></div></section>
         <section data-tab="snew">
-        <form id="schoolform"><label data-t="sname"></label><input name="name" required dir="auto"><label data-t="trial"></label><select name="trial"><option value="0" data-t="notrial"></option><option value="1" data-t="t1"></option><option value="3" data-t="t3"></option><option value="12" data-t="t12"></option></select><label data-t="mstaff"></label><input name="max_staff" type="number" min="0" placeholder="∞"><label data-t="mteach"></label><input name="max_teachers" type="number" min="0" placeholder="∞"><label data-t="mstud"></label><input name="max_students" type="number" min="0" placeholder="∞"><label data-t="start"></label><input name="start" type="date"><label data-t="end"></label><input name="end" type="date"><button data-t="addbtn"></button></form>
+        <form id="schoolform"><label data-t="sname"></label><input name="name" required dir="auto"><label data-t="trial"></label><select name="trial"><option value="0" data-t="notrial"></option><option value="1" data-t="t1"></option><option value="3" data-t="t3"></option><option value="12" data-t="t12"></option></select><label data-t="mstaff"></label><input name="max_staff" type="number" min="0" placeholder="∞"><label data-t="mteach"></label><input name="max_teachers" type="number" min="0" placeholder="∞"><label data-t="mstud"></label><input name="max_students" type="number" min="0" placeholder="∞"><label data-t="start"></label><input name="start" type="date"><label data-t="end"></label><input name="end" type="date"><div id="newbrand"></div><button data-t="addbtn"></button></form>
         </section>
         <section data-tab="sfix">
-          <div id="qalerts"></div><div id="dxs"></div>
+          <div id="qalerts"></div><div id="nologolist"></div><div id="dxs"></div>
           <select id="fixschool"></select> <button type="button" id="fixgo" data-t="check"></button>
           <div id="fixout"></div><h3 data-t="orph"></h3><ul id="orphans"></ul>
         </section>
@@ -59,6 +62,7 @@ main.wide h1{text-align:start}
         <form data-a="manager"><label data-t="school"></label><select name="school" required></select><label data-t="pname"></label><input name="name" required dir="auto"><label data-t="email"></label><input name="email" type="email" required><button data-t="add"></button></form>
         </section>
       </div>
+      <div id="nologo" class="note" hidden data-t="nologo"></div>
       <div id="quotabar" data-r="school_admin"></div>
       <nav id="tabbar" data-r="school_admin"><button type="button" data-k="staff" data-t="staffh"></button><button type="button" data-k="classes" data-t="classes"></button><button type="button" data-k="subj" data-t="subjh"></button><button type="button" data-k="teachers" data-t="teachers"></button><button type="button" data-k="brand" data-t="brandh"></button><button type="button" data-k="maint" data-t="fix"></button></nav>
       <p data-r="staff"><a href="/staff.html">اختباراتي</a></p>
@@ -88,8 +92,8 @@ main.wide h1{text-align:start}
 <script>
 const AUTH="https://ep-silent-flower-bh9a770v.neonauth.c-10.eu-central-1.aws.neon.tech/neondb/auth";
 const T={
-ar:{brandh:"هوية المدرسة",logoh:"الشعار",rmlogo:"إزالة الشعار",colorh:"لون المدرسة",defc:"الافتراضي",logobig:"تعذّر استعمال الصورة. اختر صورة PNG أو JPG أبسط.",pick:"اختر مدرسة من القائمة لإدارتها.",mstaff:"عدد موظفي الاختبارات (اتركه فارغاً = بلا حد)",mteach:"عدد المعلمين",mstud:"عدد الطلاب",limh:"الحدود",unl:"بلا حد",ask:"طلب زيادة",pend:"طلب قيد الانتظار",reqh:"طلبات زيادة الحدود",done2:"تم",editlim:"تعديل الحدود",qh:"تنبيهات الحدود (90% فأكثر)",kStaff:"موظفو الاختبارات",kTeachers:"المعلمون",kStudents:"الطلاب",wanted:"كم العدد الذي تحتاجه؟",note:"ملاحظة (اختياري)",sentreq:"أُرسل طلبك. سنتواصل معك.",assignh:"الفصول والمواد التي يدرّسها",noclsub:"أضف الفصول والمواد أولاً من تبويباتها، ثم حدّدها هنا.",assignbtn:"تحديد الفصول والمواد",stage:"المرحلة",allgr:"كل صفوف المرحلة",tclass:"الفصول",nocls:"أضف الفصول من تبويب الفصول أولاً.",closes:"يغلق",reopen:"إعادة فتح 30 دقيقة",why:"لماذا لا يدخل الطالب؟",codeph:"رمز الطالب",diagbtn:"تشخيص",platform:"حالة المنصة",audit:"سجل العمليات",auditsel:"سجل المدرسة المختارة",auditall:"سجل كل المدارس",svc:"الخدمات",dbsz:"قاعدة البيانات (ميغابايت) / منها صور",soonT:"تنتهي خلال 7 أيام",expT:"منتهية",nodata:"لا توجد بيانات.",examsT:"إعادة تصحيح كامل للاختبارات التلقائية",rescoreall:"إعادة التصحيح",confirmres:"سيُعاد حساب كل الدرجات، وسيُستبدل ما عدّله المعلم يدوياً. متابعة؟",fix:"صيانة",check:"فحص",issuesT:"المشاكل المكتشفة",noissues:"لا توجد مشاكل ✓",statsT:"الطلاب والتسليمات",usersT:"المستخدمون",studentsT:"الطلاب",subsT:"التسليمات (بلا إجابات)",linksT:"روابط الاختبارات",resetpw:"إرسال رابط كلمة المرور",logoutu:"إخراجه من الأجهزة",logoutall:"إخراج كل مستخدمي المدرسة",newcode:"رمز جديد",redo:"السماح بإعادة الحل",newtok:"رابط جديد",sentok:"أُرسل رابط كلمة المرور إلى بريده.",orph:"حسابات دخول بلا مدرسة",r_school_admin:"مدير مدرسة",r_staff:"موظف اختبارات",r_teacher:"معلم",r_off:"معطّل",confirmredo:"سيُحذف تسليم الطالب ليحلّ من جديد. متابعة؟",mgrs:"مديرو المدارس",emailused:"هذا البريد مستخدم لحساب آخر.",copied:"تم النسخ ✓",newschool:"مدرسة جديدة",trial:"تجربة مجانية",notrial:"بدون تجربة (عقد بالتواريخ)",t1:"تجربة شهر",t3:"تجربة 3 أشهر",t12:"تجربة سنة",off:"موقوفة",expired:"منتهية",paid:"عقد",copy:"نسخ الرابط",turnoff:"إيقاف",turnon:"تشغيل",extend:"تمديد/عقد",enddate:"تاريخ نهاية العقد (YYYY-MM-DD)",newlink:"رابط جديد",rename:"تغيير الاسم",typename:"للحذف النهائي اكتب اسم المدرسة بالضبط:",sure2:"سيُحذف رابط المدرسة القديم. متابعة؟",wrong:"هذا الحساب لا يتبع هذه المدرسة. افتح رابط مدرستك.",offmsg:"اشتراك المدرسة متوقف أو منتهٍ. تواصل مع الإدارة.",tsubj:"المواد",nosubj:"أضف المواد من تبويب المواد الدراسية أولاً.",edit:"تعديل",del:"حذف",newname:"الاسم الجديد",sure:"تأكيد حذف",sv:"حفظ",cancel:"إلغاء",inuse:"لا يمكن حذف فصل مرتبط بطلاب أو اختبارات. عدّل اسمه بدلاً من حذفه.",subjh:"المواد الدراسية",subjname:"اسم المادة",staffh:"موظفو الاختبارات",mgr:"إضافة مدير مدرسة",school:"المدرسة",pname:"الاسم",add:"إضافة",teachers:"المعلمون",classes:"الفصول",cname:"اسم الفصل",grade:"الصف",teacher:"المعلم",done:"تمت الإضافة.",schools:"المدارس",sname:"اسم المدرسة",start:"بداية العقد",end:"نهاية العقد",addbtn:"إضافة مدرسة",title:"إتقان",dash:"لوحة التحكم",email:"البريد الإلكتروني",pass:"كلمة المرور",enter:"دخول",forgot:"نسيت كلمة المرور / تعيينها أول مرة",newpass:"كلمة المرور الجديدة (8 أحرف على الأقل)",save:"حفظ كلمة المرور",out:"خروج",hello:"أهلاً",sent:"إن كان البريد مسجلاً فستصلك رسالة. افحص البريد غير المرغوب أيضاً.",saved:"حُفظت كلمة المرور. ادخل بها الآن.",need:"اكتب بريدك أولاً.",bad:"تعذّر تنفيذ الطلب. تحقق من البيانات وحاول مرة أخرى.",lang:"English"},
-en:{brandh:"School identity",logoh:"Logo",rmlogo:"Remove logo",colorh:"School color",defc:"Default",logobig:"Could not use the image. Choose a simpler PNG or JPG.",pick:"Select a school from the list to manage it.",mstaff:"Exam staff limit (empty = unlimited)",mteach:"Teachers limit",mstud:"Students limit",limh:"Limits",unl:"Unlimited",ask:"Request increase",pend:"pending request",reqh:"Limit increase requests",done2:"Done",editlim:"Edit limits",qh:"Limit alerts (90%+)",kStaff:"Exam staff",kTeachers:"Teachers",kStudents:"Students",wanted:"How many do you need?",note:"Note (optional)",sentreq:"Request sent.",assignh:"Classes and subjects taught",noclsub:"Add classes and subjects first in their tabs, then select them here.",assignbtn:"Set classes and subjects",stage:"Stage",allgr:"All grades of the stage",tclass:"Classes",nocls:"Add classes in the Classes tab first.",closes:"closes",reopen:"Reopen 30 min",why:"Why can't the student sign in?",codeph:"Student code",diagbtn:"Diagnose",platform:"Platform status",audit:"Activity log",auditsel:"Selected school log",auditall:"All schools log",svc:"Services",dbsz:"Database (MB) / images",soonT:"Expiring within 7 days",expT:"Expired",nodata:"No data.",examsT:"Full re-score of auto-graded exams",rescoreall:"Re-score",confirmres:"All scores will be recalculated, replacing manual edits. Continue?",fix:"Maintenance",check:"Check",issuesT:"Detected issues",noissues:"No issues ✓",statsT:"Students and submissions",usersT:"Users",studentsT:"Students",subsT:"Submissions (no answers)",linksT:"Exam links",resetpw:"Send password link",logoutu:"Sign out everywhere",logoutall:"Sign out all school users",newcode:"New code",redo:"Allow retake",newtok:"New link",sentok:"Password link sent.",orph:"Login accounts without a school",r_school_admin:"School manager",r_staff:"Exam staff",r_teacher:"Teacher",r_off:"Off",confirmredo:"The submission will be deleted so the student can retake. Continue?",mgrs:"School managers",emailused:"This email is used by another account.",copied:"Copied ✓",newschool:"New school",trial:"Free trial",notrial:"No trial (contract dates)",t1:"1-month trial",t3:"3-month trial",t12:"1-year trial",off:"Off",expired:"Expired",paid:"Contract",copy:"Copy link",turnoff:"Turn off",turnon:"Turn on",extend:"Extend/contract",enddate:"Contract end date (YYYY-MM-DD)",newlink:"New link",rename:"Rename",typename:"To delete permanently, type the school name exactly:",sure2:"The old school link will stop working. Continue?",wrong:"This account does not belong to this school. Open your school link.",offmsg:"This school is off or expired. Contact the administrator.",tsubj:"Subjects",nosubj:"Add subjects in the Subjects tab first.",edit:"Edit",del:"Delete",newname:"New name",sure:"Confirm delete",sv:"Save",cancel:"Cancel",inuse:"Cannot delete a class with students or exams. Rename it instead.",subjh:"Subjects",subjname:"Subject name",staffh:"Exam staff",mgr:"Add school manager",school:"School",pname:"Name",add:"Add",teachers:"Teachers",classes:"Classes",cname:"Class name",grade:"Grade",teacher:"Teacher",done:"Added.",schools:"Schools",sname:"School name",start:"Contract start",end:"Contract end",addbtn:"Add school",title:"Itqan",dash:"Dashboard",email:"Email",pass:"Password",enter:"Sign in",forgot:"Forgot or set your password",newpass:"New password (8 characters or more)",save:"Save password",out:"Sign out",hello:"Welcome",sent:"If the email is registered, a message is on its way. Check spam too.",saved:"Password saved. Sign in with it now.",need:"Enter your email first.",bad:"The request failed. Check your details and try again.",lang:"العربية"}};
+ar:{sizeh:"حجم الشعار",eye:"قطارة",sampleTab:"تبويب",sampleBtn:"زر",sampleTxt:"نص تجريبي",lowc:"تنبيه: التباين بين الخط والخلفية ضعيف وقد يصعب القراءة (يمكنك الحفظ مع ذلك).",nologo:"لم يُرفع شعار مدرستكم بعد. يمكنكم رفعه من تبويب «هوية المدرسة».",nologoh:"مدارس لم يُرفع لها شعار (اختياري)",brandh:"هوية المدرسة",logoh:"الشعار",rmlogo:"إزالة الشعار",colorh:"لون المدرسة",defc:"الافتراضي",logobig:"تعذّر استعمال الصورة. اختر صورة PNG أو JPG أبسط.",pick:"اختر مدرسة من القائمة لإدارتها.",mstaff:"عدد موظفي الاختبارات (اتركه فارغاً = بلا حد)",mteach:"عدد المعلمين",mstud:"عدد الطلاب",limh:"الحدود",unl:"بلا حد",ask:"طلب زيادة",pend:"طلب قيد الانتظار",reqh:"طلبات زيادة الحدود",done2:"تم",editlim:"تعديل الحدود",qh:"تنبيهات الحدود (90% فأكثر)",kStaff:"موظفو الاختبارات",kTeachers:"المعلمون",kStudents:"الطلاب",wanted:"كم العدد الذي تحتاجه؟",note:"ملاحظة (اختياري)",sentreq:"أُرسل طلبك. سنتواصل معك.",assignh:"الفصول والمواد التي يدرّسها",noclsub:"أضف الفصول والمواد أولاً من تبويباتها، ثم حدّدها هنا.",assignbtn:"تحديد الفصول والمواد",stage:"المرحلة",allgr:"كل صفوف المرحلة",tclass:"الفصول",nocls:"أضف الفصول من تبويب الفصول أولاً.",closes:"يغلق",reopen:"إعادة فتح 30 دقيقة",why:"لماذا لا يدخل الطالب؟",codeph:"رمز الطالب",diagbtn:"تشخيص",platform:"حالة المنصة",audit:"سجل العمليات",auditsel:"سجل المدرسة المختارة",auditall:"سجل كل المدارس",svc:"الخدمات",dbsz:"قاعدة البيانات (ميغابايت) / منها صور",soonT:"تنتهي خلال 7 أيام",expT:"منتهية",nodata:"لا توجد بيانات.",examsT:"إعادة تصحيح كامل للاختبارات التلقائية",rescoreall:"إعادة التصحيح",confirmres:"سيُعاد حساب كل الدرجات، وسيُستبدل ما عدّله المعلم يدوياً. متابعة؟",fix:"صيانة",check:"فحص",issuesT:"المشاكل المكتشفة",noissues:"لا توجد مشاكل ✓",statsT:"الطلاب والتسليمات",usersT:"المستخدمون",studentsT:"الطلاب",subsT:"التسليمات (بلا إجابات)",linksT:"روابط الاختبارات",resetpw:"إرسال رابط كلمة المرور",logoutu:"إخراجه من الأجهزة",logoutall:"إخراج كل مستخدمي المدرسة",newcode:"رمز جديد",redo:"السماح بإعادة الحل",newtok:"رابط جديد",sentok:"أُرسل رابط كلمة المرور إلى بريده.",orph:"حسابات دخول بلا مدرسة",r_school_admin:"مدير مدرسة",r_staff:"موظف اختبارات",r_teacher:"معلم",r_off:"معطّل",confirmredo:"سيُحذف تسليم الطالب ليحلّ من جديد. متابعة؟",mgrs:"مديرو المدارس",emailused:"هذا البريد مستخدم لحساب آخر.",copied:"تم النسخ ✓",newschool:"مدرسة جديدة",trial:"تجربة مجانية",notrial:"بدون تجربة (عقد بالتواريخ)",t1:"تجربة شهر",t3:"تجربة 3 أشهر",t12:"تجربة سنة",off:"موقوفة",expired:"منتهية",paid:"عقد",copy:"نسخ الرابط",turnoff:"إيقاف",turnon:"تشغيل",extend:"تمديد/عقد",enddate:"تاريخ نهاية العقد (YYYY-MM-DD)",newlink:"رابط جديد",rename:"تغيير الاسم",typename:"للحذف النهائي اكتب اسم المدرسة بالضبط:",sure2:"سيُحذف رابط المدرسة القديم. متابعة؟",wrong:"هذا الحساب لا يتبع هذه المدرسة. افتح رابط مدرستك.",offmsg:"اشتراك المدرسة متوقف أو منتهٍ. تواصل مع الإدارة.",tsubj:"المواد",nosubj:"أضف المواد من تبويب المواد الدراسية أولاً.",edit:"تعديل",del:"حذف",newname:"الاسم الجديد",sure:"تأكيد حذف",sv:"حفظ",cancel:"إلغاء",inuse:"لا يمكن حذف فصل مرتبط بطلاب أو اختبارات. عدّل اسمه بدلاً من حذفه.",subjh:"المواد الدراسية",subjname:"اسم المادة",staffh:"موظفو الاختبارات",mgr:"إضافة مدير مدرسة",school:"المدرسة",pname:"الاسم",add:"إضافة",teachers:"المعلمون",classes:"الفصول",cname:"اسم الفصل",grade:"الصف",teacher:"المعلم",done:"تمت الإضافة.",schools:"المدارس",sname:"اسم المدرسة",start:"بداية العقد",end:"نهاية العقد",addbtn:"إضافة مدرسة",title:"إتقان",dash:"لوحة التحكم",email:"البريد الإلكتروني",pass:"كلمة المرور",enter:"دخول",forgot:"نسيت كلمة المرور / تعيينها أول مرة",newpass:"كلمة المرور الجديدة (8 أحرف على الأقل)",save:"حفظ كلمة المرور",out:"خروج",hello:"أهلاً",sent:"إن كان البريد مسجلاً فستصلك رسالة. افحص البريد غير المرغوب أيضاً.",saved:"حُفظت كلمة المرور. ادخل بها الآن.",need:"اكتب بريدك أولاً.",bad:"تعذّر تنفيذ الطلب. تحقق من البيانات وحاول مرة أخرى.",lang:"English"},
+en:{sizeh:"Logo size",eye:"Eyedropper",sampleTab:"Tab",sampleBtn:"Button",sampleTxt:"Sample text",lowc:"Note: low contrast between text and background. You may still save.",nologo:"Your school has no logo yet. You can upload it in the School identity tab.",nologoh:"Schools without a logo (optional)",brandh:"School identity",logoh:"Logo",rmlogo:"Remove logo",colorh:"School color",defc:"Default",logobig:"Could not use the image. Choose a simpler PNG or JPG.",pick:"Select a school from the list to manage it.",mstaff:"Exam staff limit (empty = unlimited)",mteach:"Teachers limit",mstud:"Students limit",limh:"Limits",unl:"Unlimited",ask:"Request increase",pend:"pending request",reqh:"Limit increase requests",done2:"Done",editlim:"Edit limits",qh:"Limit alerts (90%+)",kStaff:"Exam staff",kTeachers:"Teachers",kStudents:"Students",wanted:"How many do you need?",note:"Note (optional)",sentreq:"Request sent.",assignh:"Classes and subjects taught",noclsub:"Add classes and subjects first in their tabs, then select them here.",assignbtn:"Set classes and subjects",stage:"Stage",allgr:"All grades of the stage",tclass:"Classes",nocls:"Add classes in the Classes tab first.",closes:"closes",reopen:"Reopen 30 min",why:"Why can't the student sign in?",codeph:"Student code",diagbtn:"Diagnose",platform:"Platform status",audit:"Activity log",auditsel:"Selected school log",auditall:"All schools log",svc:"Services",dbsz:"Database (MB) / images",soonT:"Expiring within 7 days",expT:"Expired",nodata:"No data.",examsT:"Full re-score of auto-graded exams",rescoreall:"Re-score",confirmres:"All scores will be recalculated, replacing manual edits. Continue?",fix:"Maintenance",check:"Check",issuesT:"Detected issues",noissues:"No issues ✓",statsT:"Students and submissions",usersT:"Users",studentsT:"Students",subsT:"Submissions (no answers)",linksT:"Exam links",resetpw:"Send password link",logoutu:"Sign out everywhere",logoutall:"Sign out all school users",newcode:"New code",redo:"Allow retake",newtok:"New link",sentok:"Password link sent.",orph:"Login accounts without a school",r_school_admin:"School manager",r_staff:"Exam staff",r_teacher:"Teacher",r_off:"Off",confirmredo:"The submission will be deleted so the student can retake. Continue?",mgrs:"School managers",emailused:"This email is used by another account.",copied:"Copied ✓",newschool:"New school",trial:"Free trial",notrial:"No trial (contract dates)",t1:"1-month trial",t3:"3-month trial",t12:"1-year trial",off:"Off",expired:"Expired",paid:"Contract",copy:"Copy link",turnoff:"Turn off",turnon:"Turn on",extend:"Extend/contract",enddate:"Contract end date (YYYY-MM-DD)",newlink:"New link",rename:"Rename",typename:"To delete permanently, type the school name exactly:",sure2:"The old school link will stop working. Continue?",wrong:"This account does not belong to this school. Open your school link.",offmsg:"This school is off or expired. Contact the administrator.",tsubj:"Subjects",nosubj:"Add subjects in the Subjects tab first.",edit:"Edit",del:"Delete",newname:"New name",sure:"Confirm delete",sv:"Save",cancel:"Cancel",inuse:"Cannot delete a class with students or exams. Rename it instead.",subjh:"Subjects",subjname:"Subject name",staffh:"Exam staff",mgr:"Add school manager",school:"School",pname:"Name",add:"Add",teachers:"Teachers",classes:"Classes",cname:"Class name",grade:"Grade",teacher:"Teacher",done:"Added.",schools:"Schools",sname:"School name",start:"Contract start",end:"Contract end",addbtn:"Add school",title:"Itqan",dash:"Dashboard",email:"Email",pass:"Password",enter:"Sign in",forgot:"Forgot or set your password",newpass:"New password (8 characters or more)",save:"Save password",out:"Sign out",hello:"Welcome",sent:"If the email is registered, a message is on its way. Check spam too.",saved:"Password saved. Sign in with it now.",need:"Enter your email first.",bad:"The request failed. Check your details and try again.",lang:"العربية"}};
 const $=id=>document.getElementById(id);
 let lang="ar",user=null,key="",session="";
 const ADMIN="https://br-royal-frog-bhxwghur-admin.compute.c-10.eu-central-1.aws.neon.tech/";
@@ -167,35 +171,66 @@ async function manage(){
 const SCH=()=>ADMIN.replace("-admin.","-schools.");
 async function scall(body){const r=await fetch(SCH(),{method:body?"POST":"GET",headers:{Authorization:"Bearer "+session,...(body&&{"Content-Type":"application/json"})},body:body&&JSON.stringify(body)});if(r.status===409)throw new Error("emailused");if(!r.ok)throw new Error(r.status);return r.json()}
 const act=body=>run(async()=>{await scall(body);await load()});
-const PAL=[["أحمر", "#c0392b"], ["أحمر داكن", "#922b21"], ["قرمزي", "#b03a2e"], ["وردي", "#c2185b"], ["وردي غامق", "#ad1457"], ["فوشيا", "#a3125f"], ["بنفسجي", "#7d3c98"], ["بنفسجي داكن", "#5b2c6f"], ["نيلي", "#4a3fa3"], ["أزرق ملكي", "#283593"], ["أزرق", "#1f618d"], ["أزرق سماوي", "#2471a3"], ["أزرق فاتح", "#1565c0"], ["أزرق بترولي", "#0e6b8c"], ["تركواز", "#0f7b8a"], ["أخضر مزرق", "#117a65"], ["أخضر", "#1e8449"], ["أخضر زمردي", "#0b7a4b"], ["أخضر زيتي", "#556b2f"], ["أخضر غابات", "#1b5e20"], ["ليموني داكن", "#7a8b0a"], ["ذهبي", "#b7950b"], ["برتقالي", "#d35400"], ["برتقالي محروق", "#ba4a00"], ["عنبري", "#b9770e"], ["بني", "#6e4b3a"], ["شوكولاتة", "#5d4037"], ["كستنائي", "#7b241c"], ["رمادي فحمي", "#34495e"], ["رمادي أزرق", "#4a6572"], ["رمادي", "#566573"], ["فحمي", "#2c3e50"], ["زيتوني", "#6b705c"], ["خزامى", "#5e4fc4"], ["أرجواني", "#8e24aa"], ["توتي", "#880e4f"], ["مرجاني", "#cf4f45"], ["طوبي", "#a0522d"], ["زهري داكن", "#c0507a"], ["بحري", "#0d3b66"], ["أزرق جليدي", "#2e86c1"], ["سماوي داكن", "#138d9f"], ["نعناعي", "#1d8a6f"], ["أخضر تفاحي", "#3b8e2a"], ["زيتون فاتح", "#7d8f3a"], ["رملي", "#a1783c"], ["نحاسي", "#b0652d"], ["عنابي", "#7d1f3d"], ["بنفسجي مزرق", "#3949ab"], ["أخضر بترولي", "#0a6c5f"]];
+const PALG=[["أساسية", [["أبيض", "#ffffff"], ["أسود هادئ", "#1f2328"], ["أصفر هادئ", "#e8c547"], ["رمادي", "#8d99a6"], ["أحمر هادئ", "#c4574f"], ["أخضر هادئ", "#5f9e6e"], ["أزرق هادئ", "#4f7fb0"], ["برتقالي هادئ", "#e0925a"]]], ["فاتحة", [["عاجي", "#f6f1e7"], ["ثلجي", "#eef3f6"], ["نعناع فاتح", "#e4f0e8"], ["فستقي فاتح", "#eaf0d8"], ["ليموني فاتح", "#f5f2d0"], ["أصفر شاحب", "#f8efc4"], ["خوخي", "#f9e5d8"], ["وردي شاحب", "#f6e1e4"], ["لافندر فاتح", "#e8e4f3"], ["سماوي فاتح", "#dff0f5"], ["أزرق سماء", "#dce8f5"], ["رمادي فاتح", "#e9ecef"], ["بيج رملي", "#efe6d6"], ["أخضر ضبابي", "#dfe9e3"]]], ["متوسطة", [["أزرق رمادي", "#6f8fa8"], ["أخضر مريمية", "#7d9d88"], ["أزرق مخضر", "#5b9aa0"], ["بنفسجي هادئ", "#8579a8"], ["وردي ترابي", "#b5788a"], ["مرجاني هادئ", "#d27d6f"], ["عنبري", "#c99a4b"], ["زيتي", "#8a9a5b"], ["أزرق فولاذي", "#5d7ea6"], ["تركواز هادئ", "#4f9d9a"], ["أخضر غابي", "#6b8f71"], ["رمادي حجري", "#8a9199"], ["بني رملي", "#a58b6f"], ["خزامى", "#9a8dc0"]]], ["غامقة", [["بحري", "#1f3a5f"], ["أزرق ليلي", "#2c3e66"], ["أخضر صنوبري", "#24523f"], ["زيتوني داكن", "#44502a"], ["بترولي", "#1f5f6b"], ["بنفسجي داكن", "#4a3f6b"], ["عنابي", "#6e2f45"], ["قرميدي", "#8a3b32"], ["بني قهوة", "#4e3b31"], ["فحمي", "#333d47"], ["أخضر عميق", "#1e5a46"], ["أزرق فولاذي داكن", "#34506f"], ["توتي", "#5a2d4f"], ["زيتوني غامق", "#3c4a2e"]]]];
+const SLOTS=[["bg","الخلفية"],["fg","الخط"],["tab","التبويبات"],["btn","الأزرار والروابط"]];
+const SIZES={auto:["تلقائي",120],s:["صغير",64],m:["متوسط",100],l:["كبير",150]};
+const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4));return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2]};
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)};
 const BR=()=>ADMIN.replace("-admin.","-brand.");
-function applyBrand(b){
-  const root=document.documentElement.style,body=document.body.style,img=$("brandlogo"),c=b&&b.theme!=null&&PAL[b.theme]?PAL[b.theme][1]:null;
-  if(c){root.setProperty("--accent",c);root.setProperty("--mark",c);body.backgroundImage="linear-gradient(180deg,"+c+"40 0%,transparent 440px)"}
-  else{root.removeProperty("--accent");root.removeProperty("--mark");body.backgroundImage=""}
-  if(b&&b.logo){img.src=b.logo;img.hidden=false}else{img.removeAttribute("src");img.hidden=true}
-  try{localStorage.setItem("brand",JSON.stringify(c?{c}:null))}catch{}
+let curBrand=null;
+function applyColors(c){
+  c=c||{};const root=document.documentElement.style,set=(k,v)=>v?root.setProperty(k,v):root.removeProperty(k);
+  set("--bg",c.bg);set("--ink",c.fg);set("--tab",c.tab);set("--accent",c.btn);set("--mark",c.btn);
+  set("--card",c.bg?"color-mix(in srgb, "+c.bg+" 88%, white)":null);
+  set("--btn-ink",c.btn?(lum(c.btn)>0.5?"#111":"#fff"):null);set("--tab-ink",c.tab?(lum(c.tab)>0.5?"#111":"#fff"):null);
+  document.body.style.backgroundImage=c.bg?"linear-gradient(180deg,rgba(255,255,255,.45),transparent 420px)":"";
 }
+function applyBrand(b){
+  curBrand=b;const img=$("brandlogo"),nm=$("schname");applyColors(b&&b.colors);
+  if(b&&b.logo){img.src=b.logo;img.style.maxHeight=(SIZES[b.logo_size||"auto"]||SIZES.auto)[1]+"px";img.hidden=false}else{img.removeAttribute("src");img.hidden=true}
+  nm.textContent=(b&&b.name)||"";nm.hidden=!(b&&b.name);
+  try{localStorage.setItem("brand",JSON.stringify(b&&b.colors&&Object.keys(b.colors).length?b.colors:null))}catch{}
+  paintNoLogo();
+}
+function paintNoLogo(){const e=$("nologo");if(e)e.hidden=!(role==="school_admin"&&curBrand&&curBrand.name!==undefined&&!curBrand.logo)}
 function logoData(file){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);
-  im.onload=()=>{const k=Math.min(1,256/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  im.onload=()=>{const k=Math.min(1,512/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
     let d=c.toDataURL("image/png");if(d.length>280000)d=c.toDataURL("image/jpeg",0.85);d.length>290000?no(new Error("big")):ok(d)};
   im.onerror=()=>no(new Error("img"));im.src=u})}
-async function brandEditor(box,slug,sid,mine){
-  const L=T[lang];let cur={};try{cur=await fetch(BR()+"?slug="+encodeURIComponent(slug)).then(x=>x.json())}catch{}
-  const save=async body=>{const r=await fetch(BR(),{method:"POST",headers:{Authorization:"Bearer "+session,"Content-Type":"application/json"},body:JSON.stringify({...body,school:sid})});
-    if(!r.ok)throw new Error(r.status);cur={...cur,...body};if(mine)applyBrand(cur);paint()};
-  const mk=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
-  const grid=mk("div");grid.style.cssText="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0";
-  const prev=document.createElement("img");prev.alt="";prev.style.cssText="max-height:80px;max-width:200px;display:block;margin:6px 0";
-  const file=document.createElement("input");file.type="file";file.accept="image/png,image/jpeg";
-  file.onchange=()=>run(async()=>{const f=file.files[0];if(!f)return;let d;try{d=await logoData(f)}catch{throw new Error("!"+T[lang].logobig)}await save({logo:d});file.value=""});
-  const rm=mk("button",L.rmlogo);rm.type="button";rm.onclick=()=>run(()=>save({logo:""}));
-  const sw=(i,name,c)=>{const b=mk("button","");b.type="button";b.title=name;b.style.cssText="width:30px;height:30px;padding:0;margin:0;border-radius:50%;border:2px solid transparent;background:"+(c||"var(--line)");
-    if(i===null)b.textContent="∅";b.onclick=()=>run(()=>save({theme:i}));b.dataset.i=String(i);return b};
-  grid.append(sw(null,L.defc,null),...PAL.map(([n,c],i)=>sw(i,n,c)));
-  function paint(){prev.hidden=!cur.logo;if(cur.logo)prev.src=cur.logo;rm.hidden=!cur.logo;
-    grid.querySelectorAll("button").forEach(b=>{b.style.outline=(String(cur.theme==null?"null":cur.theme)===b.dataset.i)?"3px solid var(--ink)":"none"})}
-  box.replaceChildren(mk("h4",L.brandh),mk("b",L.logoh),prev,file,rm,mk("br",""),mk("b",L.colorh),grid);paint();
+async function brandEditor(box,o){
+  const L=T[lang],mk=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
+  let st={logo:null,logo_size:null,colors:{}},slot="bg";
+  if(!o.draft){try{const c=await fetch(BR()+"?slug="+encodeURIComponent(o.slug)).then(x=>x.json());st={logo:c.logo||null,logo_size:c.logo_size||null,colors:c.colors||{}}}catch{}}
+  const save=async part=>{Object.assign(st,part);
+    if(!o.draft){const body={school:o.sid};if("logo" in part)body.logo=part.logo||"";if("logo_size" in part)body.size=part.logo_size;if("colors" in part)body.colors=Object.keys(part.colors).length?part.colors:null;
+      const r=await fetch(BR(),{method:"POST",headers:{Authorization:"Bearer "+session,"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);
+      if(o.mine)applyBrand({...curBrand,logo:st.logo,logo_size:st.logo_size,colors:st.colors})}
+    draw()};
+  const setColor=h=>{const c={...st.colors};if(h)c[slot]=h;else delete c[slot];return save({colors:c})};
+  function draw(){
+    const pv=document.createElement("img");pv.alt="";pv.style.cssText="display:block;margin:6px 0;max-width:100%;object-fit:contain;max-height:"+(SIZES[st.logo_size||"auto"]||SIZES.auto)[1]+"px";if(st.logo)pv.src=st.logo;pv.hidden=!st.logo;
+    const file=document.createElement("input");file.type="file";file.accept="image/png,image/jpeg";
+    file.onchange=()=>run(async()=>{const f=file.files[0];if(!f)return;let d;try{d=await logoData(f)}catch{throw new Error("!"+T[lang].logobig)}await save({logo:d})});
+    const rm=mk("button",L.rmlogo);rm.type="button";rm.hidden=!st.logo;rm.onclick=()=>run(()=>save({logo:null}));
+    const sizes=mk("div");sizes.append(mk("span",L.sizeh+": "));
+    for(const [k,[nm]] of Object.entries(SIZES)){const b=mk("button",nm);b.type="button";b.style.cssText="width:auto;margin:2px 3px;padding:3px 12px;"+((st.logo_size||"auto")===k?"outline:3px solid var(--ink)":"");b.onclick=()=>run(()=>save({logo_size:k==="auto"?null:k}));sizes.append(b)}
+    const pills=mk("div");for(const [k,nm] of SLOTS){const b=mk("button",nm);b.type="button";b.style.cssText="width:auto;margin:3px;padding:4px 14px;"+(slot===k?"outline:3px solid var(--ink)":"");b.onclick=()=>{slot=k;draw()};pills.append(b)}
+    const cur=st.colors[slot],grid=mk("div");
+    for(const [gname,list] of PALG){const h=mk("div",gname);h.style.cssText="font-weight:bold;margin:8px 0 2px";const row=mk("div");row.style.cssText="display:flex;flex-wrap:wrap;gap:6px";
+      for(const [nm,hex] of list){const b=mk("button","");b.type="button";b.title=nm;b.style.cssText="width:30px;height:30px;padding:0;margin:0;border-radius:50%;border:1px solid #8886;background:"+hex+";"+(cur===hex?"outline:3px solid var(--ink)":"");b.onclick=()=>run(()=>setColor(hex));row.append(b)}
+      grid.append(h,row)}
+    const tools=mk("div");tools.style.margin="8px 0";
+    const def=mk("button",L.defc);def.type="button";def.style.cssText="width:auto;margin:3px;padding:4px 14px";def.onclick=()=>run(()=>setColor(null));tools.append(def);
+    if(window.EyeDropper){const ey=mk("button",L.eye);ey.type="button";ey.style.cssText="width:auto;margin:3px;padding:4px 14px";ey.onclick=()=>run(async()=>{let r;try{r=await new EyeDropper().open()}catch{return}await setColor(r.sRGBHex)});tools.append(ey)}
+    const c=st.colors,sample=mk("div","");sample.style.cssText="padding:12px;border-radius:8px;border:1px solid #8886;margin:8px 0;background:"+(c.bg||"#eaf2f4")+";color:"+(c.fg||"#14343b");
+    const tb=mk("span",L.sampleTab),bt=mk("span",L.sampleBtn),tc=c.tab||"#0f6e75",bc=c.btn||"#0f6e75";
+    tb.style.cssText="display:inline-block;padding:4px 12px;border-radius:6px;margin:0 4px;background:"+tc+";color:"+(lum(tc)>0.5?"#111":"#fff");bt.style.cssText="display:inline-block;padding:4px 12px;border-radius:6px;margin:0 4px;background:"+bc+";color:"+(lum(bc)>0.5?"#111":"#fff");
+    sample.append(tb,bt," "+L.sampleTxt);
+    const warn=(c.bg&&c.fg&&ratio(c.bg,c.fg)<4.5)?mk("p",L.lowc):mk("span","");if(warn.tagName==="P")warn.style.color="#c0392b";
+    box.replaceChildren(mk("h4",L.brandh),mk("b",L.logoh),pv,file,rm,sizes,mk("br",""),mk("b",L.colorh),pills,grid,tools,sample,warn);
+  }
+  draw();
+  return{get:()=>st,reset:()=>{st={logo:null,logo_size:null,colors:{}};slot="bg";draw()}};
 }
 let selSchool="";
 async function sch(){
@@ -226,13 +261,14 @@ async function sch(){
       bt(L().newlink,async()=>{if(confirm(L().sure2)){await scall({action:"newlink",id:x.id});await load()}}),
       bt(L().rename,async()=>{const n=prompt(L().newname,x.name);if(n&&n.trim()){await scall({action:"rename",id:x.id,name:n.trim()});await load()}}),
       bt(L().del,async()=>{if(prompt(L().typename)===x.name){await scall({action:"delete",id:x.id});selSchool="";await load()}}),area);
-    const bx=document.createElement("div");bx.style.marginTop="10px";row.append(bx);brandEditor(bx,x.slug,x.id,false).catch(()=>{});
+    const bx=document.createElement("div");bx.style.marginTop="10px";row.append(bx);brandEditor(bx,{slug:x.slug,sid:x.id,mine:false}).catch(()=>{});
     box.replaceChildren(row)};
   render();
   const mk=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;return e},btn=(t,fn)=>{const e=mk("button",t);e.type="button";e.style.cssText="width:auto;margin:0 4px;padding:3px 10px";e.onclick=()=>run(fn);return e};
   $("reqs").replaceChildren(...(d.requests||[]).map(q=>{const li=document.createElement("li");li.append(q.school+": "+L()["k"+q.kind[0].toUpperCase()+q.kind.slice(1)]+" -> "+q.wanted+(q.note?" - "+q.note:"")+" ",btn(L().done2,async()=>{await scall({action:"resolve",id:q.id});await load()}));return li}));
   const al=[];for(const x of d.schools)for(const [k,n,m] of [["kStaff",x.n_staff,x.max_staff],["kTeachers",x.n_teachers,x.max_teachers],["kStudents",x.n_students,x.max_students]])if(m!=null&&Number(n)>=0.9*m)al.push(x.name+": "+L()[k]+" "+Number(n)+" / "+m+(Number(n)>=m?" ⛔":" ⚠️"));
   {const u=mk("ul","");u.append(...al.map(t=>mk("li",t)));$("qalerts").replaceChildren(...(al.length?[mk("h3",L().qh),u]:[]))}
+  fetch(BR()+"?nologo=1",{headers:{Authorization:"Bearer "+session}}).then(x=>x.ok?x.json():null).then(nl=>{if(!nl)return;const u=mk("ul","");u.append(...nl.list.map(x=>mk("li",x.name)));$("nologolist").replaceChildren(...(nl.list.length?[mk("h3",L().nologoh),u]:[]))}).catch(()=>{});
   $("mgrs").replaceChildren(...(d.managers||[]).map(m=>{const li=document.createElement("li");
     li.append(m.school+" - "+m.name+" - "+(m.email||"")+" ",
       btn(L().edit,async()=>{const n=document.createElement("input"),em=document.createElement("input"),f=document.createElement("div");
@@ -288,7 +324,7 @@ function mountDiag(box,sys){
   box.append(ao);
 }
 let role="",tab="staff",stab="sschools";
-function setTabs(){const cur=role==="system_admin"?stab:tab;
+function setTabs(){paintNoLogo();const cur=role==="system_admin"?stab:tab;
   document.querySelectorAll("[data-tab]").forEach(p=>p.hidden=role==="teacher"?p.dataset.tab!=="classes":p.dataset.tab!==cur);
   document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===cur)))}
 async function load(body){
@@ -313,14 +349,14 @@ async function api(path,body){
   if(!r.ok)throw new Error(r.status);
   return r.json();
 }
-function show(id){["login","reset","home"].forEach(v=>$(v).hidden=v!==id);
+function show(id){if(id!=="home"&&$("nologo"))$("nologo").hidden=true;["login","reset","home"].forEach(v=>$(v).hidden=v!==id);
   const inside=id==="home";document.querySelector("main").classList.toggle("wide",inside);
   document.querySelector("h1").dataset.t=inside?"dash":"title";paint()}
 async function run(fn){say("");try{await fn()}catch(e){if(e.message[0]==="!")return $("msg").textContent=e.message.slice(1);if(e.message==="inuse"||e.message==="emailused")return say(e.message);say("bad");$("msg").textContent+=" ["+e.message+"]"}}
 let SLUG=new URLSearchParams(location.search).get("s")||"";
 try{if(SLUG)localStorage.setItem("slug",SLUG);else SLUG=localStorage.getItem("slug")||""}catch{}
 const token=new URLSearchParams(location.search).get("token");
-if(SLUG){try{const cb=JSON.parse(localStorage.getItem("brand")||"null");if(cb&&cb.c){document.documentElement.style.setProperty("--accent",cb.c);document.documentElement.style.setProperty("--mark",cb.c);document.body.style.backgroundImage="linear-gradient(180deg,"+cb.c+"40 0%,transparent 440px)"}}catch{}
+if(SLUG){try{const cb=JSON.parse(localStorage.getItem("brand")||"null");if(cb)applyColors(cb)}catch{}
   fetch(BR()+"?slug="+encodeURIComponent(SLUG)).then(x=>x.json()).then(b=>{if(b&&b.name!==undefined)applyBrand(b)}).catch(()=>{})}
 if(token)show("reset");
 $("lang").onclick=()=>{lang=lang==="ar"?"en":"ar";paint()};
@@ -347,11 +383,17 @@ document.querySelectorAll("[data-a]").forEach(f=>{f.onsubmit=e=>{e.preventDefaul
   await load({action:f.dataset.a,...Object.fromEntries(new FormData(f))});f.reset();say("done");
 })}});
 document.querySelectorAll("[data-r],[data-tab]").forEach(e=>e.hidden=true);
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{if(role==="system_admin")stab=b.dataset.k;else tab=b.dataset.k;setTabs();if(stab==="sfix"&&role==="system_admin")run(orph);if(tab==="maint"&&role==="school_admin")run(()=>fix());if(tab==="brand"&&role==="school_admin")run(()=>brandEditor($("brandm"),SLUG,null,true))});
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{if(role==="system_admin")stab=b.dataset.k;else tab=b.dataset.k;setTabs();if(stab==="sfix"&&role==="system_admin")run(orph);if(tab==="maint"&&role==="school_admin")run(()=>fix());if(tab==="brand"&&role==="school_admin")run(()=>brandEditor($("brandm"),{slug:SLUG,sid:null,mine:true}))});
 $("mfixgo").onclick=()=>run(()=>fix());
 mountDiag($("dxs"),true);mountDiag($("dxm"),false);
 $("fixgo").onclick=()=>run(()=>fix());
-$("schoolform").onsubmit=e=>{e.preventDefault();stab="sschools";act({action:"create",...Object.fromEntries(new FormData(e.target))});e.target.reset();say("done")};
+let newBrand=null;brandEditor($("newbrand"),{draft:true}).then(h=>{newBrand=h});
+$("schoolform").onsubmit=e=>{e.preventDefault();stab="sschools";const body={action:"create",...Object.fromEntries(new FormData(e.target))},st=newBrand?newBrand.get():null;
+  run(async()=>{await scall(body);
+    if(st&&(st.logo||st.logo_size||Object.keys(st.colors).length)){const d=await scall(),last=d.schools[d.schools.length-1];
+      const r=await fetch(BR(),{method:"POST",headers:{Authorization:"Bearer "+session,"Content-Type":"application/json"},body:JSON.stringify({school:last.id,...(st.logo?{logo:st.logo}:{}),...(st.logo_size?{size:st.logo_size}:{}),...(Object.keys(st.colors).length?{colors:st.colors}:{})})});
+      if(!r.ok)throw new Error("brand "+r.status)}
+    e.target.reset();if(newBrand)newBrand.reset();await load();say("done")})};
 fillStage($("cstage"));fillGrade($("cgrade"),"primary");fillStage($("sstage"));fillGrade($("sgrade"),"primary",true);
 $("cstage").onchange=()=>fillGrade($("cgrade"),$("cstage").value);$("sstage").onchange=()=>fillGrade($("sgrade"),$("sstage").value,true);
 $("teacherform").onsubmit=e=>{e.preventDefault();run(async()=>{checkQuota("teachers");
@@ -366,6 +408,7 @@ $("staffform").onsubmit=e=>{e.preventDefault();run(async()=>{checkQuota("staff")
 (async()=>{const t=sessionStorage.getItem("t");if(!t||token)return;session=t;user={name:sessionStorage.getItem("u")||""};
   try{const w=await fetch(SCH()+"?who=1",{headers:{Authorization:"Bearer "+session}}).then(x=>x.json());
     if(w.error||(w.role!=="system_admin"&&(!SLUG||w.slug!==SLUG||!w.ok)))throw 0;
+    if(w.role==="system_admin")applyBrand(null);
     show("home");paint();await load()}catch{session="";user=null;sessionStorage.removeItem("t");sessionStorage.removeItem("u");show("login")}})();
 paint();
 </script>
